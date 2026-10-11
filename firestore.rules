@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper to retrieve user role from token custom claims or from Firestore document
+    function getUserRole() {
+      return isAuthenticated() && (
+        request.auth.token.role != null
+          ? request.auth.token.role
+          : (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+              ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+              : 'None')
+      );
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'Admin' ||
+        getUserRole() == 'Admin'
+      );
+    }
+
+    // ── Users collection ─────────────────────────────────────────────────────
+    match /users/{uid} {
+      // Authenticated users can read user profiles
+      allow read: if isAuthenticated();
+
+      // Users can create their own profile during registration
+      allow create: if isAuthenticated() && request.auth.uid == uid;
+
+      // Users can update their own profile, Admins can update any profile
+      allow update: if isAuthenticated() && (request.auth.uid == uid || isAdmin());
+
+      // Only Admins can delete
+      allow delete: if isAdmin();
+    }
+
+    // ── Operator Logs ─────────────────────────────────────────────────────────
+    match /operator_logs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ── Compliance Records ────────────────────────────────────────────────────
+    match /compliance_records/{recordId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ── Inventory ─────────────────────────────────────────────────────────────
+    match /inventory/{itemId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ── Inventory Audit Log ───────────────────────────────────────────────────
+    match /inventory_audit/{auditId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ── Maintenance Logs ──────────────────────────────────────────────────────
+    match /maintenance_logs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ── Consultant Logs ───────────────────────────────────────────────────────
+    match /consultant_logs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ── Roster Management Collections ──────────────────────────────────────────
+    match /shifts/{shiftId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /roster_assignments/{assignmentId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /leave_requests/{requestId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /shift_replacements/{replacementId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /attendance_records/{attendanceId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /approval_history/{historyId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    match /roster_audit_logs/{auditId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      // Audit logs are immutable: no update or delete allowed
+      allow update, delete: if false;
+    }
+
+    // ── Catch-all ─────────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}

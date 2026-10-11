@@ -1,0 +1,85 @@
+# ==============================================================================
+# WTPS Root Monorepo .gitignore
+# ==============================================================================
+
+# ── Dependencies ─────────────────────────────────────────────────────────────
+node_modules/
+*/node_modules/
+.pnp/
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# ── Environment & Secret Configuration Files (CRITICAL) ──────────────────────
+.env
+.env.*
+*.env
+*.env.local
+.env.local
+.env.production
+.env.development
+wtps-backend/.env
+wtps-backend/.env.*
+wtps-frontend/.env.local
+wtps-frontend/.env.*
+!.env.example
+!*/.env.example
+
+
+# ── Service Accounts & Private Keys (CRITICAL) ───────────────────────────────
+*firebase-service-account*.json
+firebase-service-account.json
+wtps-backend/firebase-service-account.json
+service-account*.json
+*.pem
+*.key
+*.cert
+*.p12
+
+# ── Build & Compilation Outputs ──────────────────────────────────────────────
+dist/
+*/dist/
+.next/
+*/.next/
+out/
+*/out/
+build/
+*/build/
+coverage/
+*/coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# ── Backup & Temporary Files ─────────────────────────────────────────────────
+.git_original_backup/
+*/.git_original_backup/
+trace.txt
+*/trace.txt
+commit_msg.txt
+*/commit_msg.txt
+
+# ── Duplicate Nested Clone Remnants ──────────────────────────────────────────
+wtps-backend/wtps-backend/
+wtps-frontend/wtps-frontend/
+
+# ── IDEs & Operating System Artifacts ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# ── Logs & Debugging ─────────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vercel
