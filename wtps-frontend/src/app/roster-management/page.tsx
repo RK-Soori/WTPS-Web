@@ -215,7 +215,21 @@ export default function RosterManagementPage() {
       setLoading(true);
       const headers = { Authorization: `Bearer ${token}` };
 
-      // Parallel data fetching
+      const safeFetch = async (url: string) => {
+        try {
+          const res = await fetch(url, { headers });
+          if (!res.ok) {
+            console.warn(`Request to ${url} returned HTTP ${res.status}`);
+            return null;
+          }
+          return await res.json();
+        } catch (fetchErr) {
+          console.warn(`Failed to fetch ${url}:`, fetchErr);
+          return null;
+        }
+      };
+
+      // Parallel data fetching with resilient endpoint isolation
       const [
         shiftsRes,
         staffRes,
@@ -224,18 +238,16 @@ export default function RosterManagementPage() {
         activeRes,
         hoursRes,
       ] = await Promise.all([
-        fetch(`${API_BASE_URL}/roster/shifts`, { headers }).then((r) => r.json()),
-        fetch(`${API_BASE_URL}/roster/staff`, { headers }).then((r) => r.json()),
-        fetch(
+        safeFetch(`${API_BASE_URL}/roster/shifts`),
+        safeFetch(`${API_BASE_URL}/roster/staff`),
+        safeFetch(
           `${API_BASE_URL}/roster/assignments?month=${selectedMonth}&year=${selectedYear}`,
-          { headers },
-        ).then((r) => r.json()),
-        fetch(`${API_BASE_URL}/roster/leave-requests`, { headers }).then((r) => r.json()),
-        fetch(`${API_BASE_URL}/roster/active-staff`, { headers }).then((r) => r.json()),
-        fetch(
+        ),
+        safeFetch(`${API_BASE_URL}/roster/leave-requests`),
+        safeFetch(`${API_BASE_URL}/roster/active-staff`),
+        safeFetch(
           `${API_BASE_URL}/roster/working-hours?month=${selectedMonth}&year=${selectedYear}`,
-          { headers },
-        ).then((r) => r.json()),
+        ),
       ]);
 
       if (Array.isArray(shiftsRes)) setShifts(shiftsRes);

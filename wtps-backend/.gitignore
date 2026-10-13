@@ -22,5 +22,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Nested duplicate directory
+# Nested duplicate directory & backups
 wtps-backend/
+.git_original_backup/
+!.env.example
+
