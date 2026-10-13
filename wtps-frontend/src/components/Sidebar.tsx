@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "@/components/ThemeToggle";
-import NotificationCenter from "@/components/NotificationCenter";
 
 interface SidebarProps {
   userRole: string;
@@ -102,7 +101,7 @@ export default function Sidebar({
   return (
     <div className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen flex flex-col shrink-0 text-slate-800 dark:text-slate-300 transition-colors duration-200">
       {/* Sidebar Header */}
-      <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400">
             <Droplets className="w-6 h-6" />
@@ -114,7 +113,6 @@ export default function Sidebar({
             </span>
           </div>
         </div>
-        <NotificationCenter />
       </div>
 
       {/* Navigation Links */}
