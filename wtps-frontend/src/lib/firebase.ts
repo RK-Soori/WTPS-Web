@@ -4,12 +4,12 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyArVeuVol6FRUx7xtVLOFMOc8PJX3Bs3T0",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "wtps-system.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "wtps-system",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "wtps-system.firebasestorage.app",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "88366482614",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:88366482614:web:e13b21868d4d89ed0b1217",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyBE6O4FHHAHBRx8E1rEVpPJqnS8U0l5mck",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "wps-web-23713.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "wps-web-23713",
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "wps-web-23713.firebasestorage.app",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "1077539226756",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:1077539226756:web:2172e46fbd398985872ed1",
 };
 
 // ── Primary Firebase App ────────────────────────────────────────────────────────

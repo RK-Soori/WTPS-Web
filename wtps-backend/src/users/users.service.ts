@@ -61,8 +61,7 @@ export class UsersService {
     if (!doc.exists) {
       throw new NotFoundException('User not found.');
     }
-    const status = role === 'None' || role === 'Pending' ? 'Pending' : 'Approved';
-    await docRef.update({ role, status, updatedAt: new Date().toISOString() });
+    await this.firebaseService.setUserRole(uid, role);
     const updated = await docRef.get();
     return updated.data();
   }

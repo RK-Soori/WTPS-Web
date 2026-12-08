@@ -178,7 +178,7 @@ export default function RosterManagementPage() {
   const [showAssignModal, setShowAssignModal] = useState<boolean>(false);
   const [assignUserId, setAssignUserId] = useState<string>("");
   const [assignShiftId, setAssignShiftId] = useState<string>("");
-  const [assignDate, setAssignDate] = useState<string>(now.toISOString().split("T")[0]);
+  const [assignDate, setAssignDate] = useState<string>(now.toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }));
   const [assignType, setAssignType] = useState<"regular" | "replacement" | "additional">("regular");
   const [assignNotes, setAssignNotes] = useState<string>("");
 
@@ -529,9 +529,8 @@ export default function RosterManagementPage() {
 
     try {
       setActionLoading(true);
-      const endpoint = conDecision === "APPROVE" ? "approve" : "reject";
       const res = await fetch(
-        `${API_BASE_URL}/roster/leave-requests/${approvingRequest.id}/${endpoint}`,
+        `${API_BASE_URL}/roster/leave-requests/${approvingRequest.id}/approve`,
         {
           method: "POST",
           headers: {
@@ -540,7 +539,7 @@ export default function RosterManagementPage() {
           },
           body: JSON.stringify({
             decision: conDecision,
-            consultantComment: conComment || "Approved by Consultant.",
+            consultantComment: conComment || (conDecision === "APPROVE" ? "Approved by Consultant." : "Rejected by Consultant."),
           }),
         },
       );
@@ -569,7 +568,7 @@ export default function RosterManagementPage() {
   // ─────────────────────────────────────────────────────────────────────────────
   // FILTERED STAFF LISTS
   // ─────────────────────────────────────────────────────────────────────────────
-  const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
+  const todayStr = useMemo(() => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }), []);
 
   const staffSectionList = useMemo(() => {
     let targetRole = "";
@@ -810,12 +809,12 @@ export default function RosterManagementPage() {
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
               </div>
               <div className="text-lg font-bold text-white truncate">
-                {activeStaff?.currentShift?.name || "Morning Shift"}
+                {activeStaff?.currentShift?.name || "No Active Shift"}
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
                 {activeStaff?.currentShift
                   ? `${activeStaff.currentShift.startTime} - ${activeStaff.currentShift.endTime}`
-                  : "06:00 - 14:00"}
+                  : "—"}
               </p>
               <div className="mt-3 flex items-center gap-2 text-[10px] text-slate-300">
                 <span className="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300">

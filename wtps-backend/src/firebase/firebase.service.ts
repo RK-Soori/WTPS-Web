@@ -26,15 +26,15 @@ export class FirebaseService implements OnModuleInit {
           this.appInstance = admin.initializeApp({
             credential: admin.credential.cert(serviceAccount),
           });
-          this.logger.log(`Firebase Admin initialized with ${serviceAccountPath} for project: ${serviceAccount.project_id || 'wtps-system'}`);
+          this.logger.log(`Firebase Admin initialized with ${serviceAccountPath} for project: ${serviceAccount.project_id || 'wps-web-23713'}`);
         } else if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
           const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
           this.appInstance = admin.initializeApp({
             credential: admin.credential.cert(serviceAccount),
           });
-          this.logger.log(`Firebase Admin initialized with FIREBASE_SERVICE_ACCOUNT_JSON for project: ${serviceAccount.project_id || 'wtps-system'}`);
+          this.logger.log(`Firebase Admin initialized with FIREBASE_SERVICE_ACCOUNT_JSON for project: ${serviceAccount.project_id || 'wps-web-23713'}`);
         } else if (process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY) {
-          const projectId = process.env.FIREBASE_PROJECT_ID || 'wtps-system';
+          const projectId = process.env.FIREBASE_PROJECT_ID || 'wps-web-23713';
           const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
           const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n');
 
@@ -47,7 +47,7 @@ export class FirebaseService implements OnModuleInit {
           });
           this.logger.log(`Firebase Admin initialized with env service account for project: ${projectId}`);
         } else {
-          const projectId = process.env.FIREBASE_PROJECT_ID || 'wtps-system';
+          const projectId = process.env.FIREBASE_PROJECT_ID || 'wps-web-23713';
           this.appInstance = admin.initializeApp({
             projectId,
           });

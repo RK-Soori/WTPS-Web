@@ -54,21 +54,22 @@ export default function WastewaterReport({
   const avgCod = avgOf("codLevel");
   const avgTss = avgOf("tssLevel");
 
+  const avgInfluentCod = avgOf("influentCod");
   const codRemovalVals = realLogs
     .map((l) => parseFloat(l.codRemovalEfficiency))
     .filter((v) => !isNaN(v));
   const avgCodRemoval =
     codRemovalVals.length > 0
       ? (codRemovalVals.reduce((a, b) => a + b, 0) / codRemovalVals.length).toFixed(2)
-      : avgCod !== null && avgBod !== null && avgCod > 0
-      ? (((avgCod - (avgBod ?? 0)) / avgCod) * 100).toFixed(2)
+      : avgInfluentCod !== null && avgCod !== null && avgInfluentCod > 0
+      ? (((avgInfluentCod - avgCod) / avgInfluentCod) * 100).toFixed(2)
       : "N/A";
 
-  // â”€â”€ Compliance â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const phCompliant = avgPh !== null ? avgPh >= 6.0 && avgPh <= 9.0 : true;
+  // ── Compliance (CEA Sri Lanka Gazette No. 2264/17) ──────────────────────────
+  const phCompliant = avgPh !== null ? avgPh >= 6.0 && avgPh <= 8.5 : true;
   const bodCompliant = avgBod !== null ? avgBod <= 30 : true;
-  const codCompliant = avgCod !== null ? avgCod <= 150 : true;
-  const tssCompliant = avgTss !== null ? avgTss <= 30 : true;
+  const codCompliant = avgCod !== null ? avgCod <= 250 : true;
+  const tssCompliant = avgTss !== null ? avgTss <= 50 : true;
   const violations = complianceRecords.filter((r) => r.status === "Violation");
   const overallCompliant =
     violations.length === 0 && phCompliant && bodCompliant && codCompliant && tssCompliant;
@@ -226,10 +227,10 @@ export default function WastewaterReport({
         {/* METADATA GRID */}
         <div className="border border-slate-300 rounded-md p-3 mb-4 bg-slate-50 text-[11px] leading-relaxed">
           <div className="grid grid-cols-3 gap-x-4 gap-y-1">
-            <div><span className="font-bold text-slate-700">Plant Name</span> : Central WWTP - Plant 01</div>
-            <div><span className="font-bold text-slate-700">Report Type</span> : Monthly Report</div>
+            <div><span className="font-bold text-slate-700">Plant Name</span> : Colombo Industrial ETP - Plant 01</div>
+            <div><span className="font-bold text-slate-700">Report Type</span> : Monthly Compliance Report</div>
             <div><span className="font-bold text-slate-700">Generated Date</span> : {generatedDateStr}</div>
-            <div><span className="font-bold text-slate-700">Plant ID</span> : PLANT001</div>
+            <div><span className="font-bold text-slate-700">Plant ID</span> : WTPS-ETP-01</div>
             <div><span className="font-bold text-slate-700">Reporting Period</span> : {reportingPeriod}</div>
             <div><span className="font-bold text-slate-700">Version</span> : 1.0</div>
             <div><span className="font-bold text-slate-700">Location</span> : Colombo, Sri Lanka</div>
@@ -565,7 +566,7 @@ export default function WastewaterReport({
           <div className="bg-[#0a3663] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1">6. Summary</div>
           <div className="p-3 bg-slate-50 flex items-center justify-between gap-4">
             <p className="text-[10px] text-slate-700 leading-relaxed max-w-xl">
-              The Central WWTP - Plant 01 has recorded <strong>{realLogs.length}</strong> operator shift log entries during the reporting period ({reportingPeriod}).
+              The Colombo Industrial ETP - Plant 01 has recorded <strong>{realLogs.length}</strong> operator shift log entries during the reporting period ({reportingPeriod}).
               Average influent flow: <strong>{fmtFlow(avgInfluent)} mÂ³/h</strong>; effluent flow: <strong>{fmtFlow(avgEffluent)} mÂ³/h</strong>.
               COD removal efficiency: <strong>{avgCodRemoval}{avgCodRemoval !== "N/A" ? "%" : ""}</strong>.
               {overallCompliant
@@ -583,29 +584,20 @@ export default function WastewaterReport({
           </div>
         </div>
 
-        {/* SIGNATURE BLOCK */}
+        {/* SIGN-OFF BLOCK */}
         <div className="pt-2 border-t border-slate-300 mb-3">
           <div className="grid grid-cols-3 gap-6 text-center text-[10px]">
             <div>
               <div className="text-slate-500 mb-6 font-medium">Prepared By:</div>
-              <div className="h-8 flex items-end justify-center mb-1">
-                <svg className="w-24 h-6 text-slate-700" viewBox="0 0 100 30"><path d="M10 20 Q 20 5, 30 18 T 50 15 T 70 25 T 90 10" fill="none" stroke="#1e293b" strokeWidth="1.5" /></svg>
-              </div>
-              <div className="border-t border-slate-300 pt-1 font-bold text-slate-800">{user?.name || "â€”"} ({user?.role || "â€”"})</div>
+              <div className="border-t border-slate-300 pt-1 font-bold text-slate-800">{user?.name || "—"} ({user?.role || "—"})</div>
             </div>
             <div>
               <div className="text-slate-500 mb-6 font-medium">Verified By:</div>
-              <div className="h-8 flex items-end justify-center mb-1">
-                <svg className="w-24 h-6 text-slate-700" viewBox="0 0 100 30"><path d="M15 15 Q 30 25, 45 10 T 75 20 T 85 15" fill="none" stroke="#1e293b" strokeWidth="1.5" /></svg>
-              </div>
               <div className="border-t border-slate-300 pt-1 font-bold text-slate-800">Utility Engineer</div>
             </div>
             <div>
               <div className="text-slate-500 mb-6 font-medium">Approved By:</div>
-              <div className="h-8 flex items-end justify-center mb-1">
-                <svg className="w-24 h-6 text-slate-700" viewBox="0 0 100 30"><path d="M10 12 Q 25 5, 40 22 T 65 8 T 90 18" fill="none" stroke="#1e293b" strokeWidth="1.5" /></svg>
-              </div>
-              <div className="border-t border-slate-300 pt-1 font-bold text-slate-800">Consultant / Manager</div>
+              <div className="border-t border-slate-300 pt-1 font-bold text-slate-800">Consultant / Upper Management</div>
             </div>
           </div>
         </div>

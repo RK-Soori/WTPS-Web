@@ -806,15 +806,27 @@ export class RosterService {
   // 5. ACTIVE STAFF DASHBOARD (Live Shift Verification)
   // ─────────────────────────────────────────────────────────────────────────────
 
-  async getActiveStaff(): Promise<any> {
-    // Current Asia/Colombo Date and Time
+  private getColomboDateAndTime(): { currentDateStr: string; currentTimeStr: string } {
     const now = new Date();
-    // Offset +5.5 hours for Asia/Colombo
-    const colomboTime = new Date(now.getTime() + (5.5 * 60 + now.getTimezoneOffset()) * 60000);
-    const currentDateStr = colomboTime.toISOString().split('T')[0];
-    const currentHour = colomboTime.getHours();
-    const currentMin = colomboTime.getMinutes();
-    const currentTimeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`;
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Colombo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value || '00';
+    const hour = get('hour') === '24' ? '00' : get('hour');
+    return {
+      currentDateStr: `${get('year')}-${get('month')}-${get('day')}`,
+      currentTimeStr: `${hour}:${get('minute')}`,
+    };
+  }
+
+  async getActiveStaff(): Promise<any> {
+    const { currentDateStr, currentTimeStr } = this.getColomboDateAndTime();
 
     // Get all shifts
     const shifts = await this.getShifts();
@@ -890,8 +902,7 @@ export class RosterService {
   // ─────────────────────────────────────────────────────────────────────────────
 
   async recordAttendance(dto: RecordAttendanceDto, currentUser: any): Promise<any> {
-    const colomboTime = new Date(new Date().getTime() + (5.5 * 60 + new Date().getTimezoneOffset()) * 60000);
-    const workDate = colomboTime.toISOString().split('T')[0];
+    const { currentDateStr: workDate } = this.getColomboDateAndTime();
 
     const data = {
       assignmentId: dto.assignmentId,
@@ -926,14 +937,17 @@ export class RosterService {
       .map((d) => d.data())
       .filter((a: any) => a.workDate && a.workDate.startsWith(targetMonthPrefix));
 
-    // Fetch all approved leaves for target month
-    const leavesSnapshot = await this.db
-      .collection('leave_requests')
-      .where('status', '==', 'approved')
-      .get();
+    // Fetch all approved leaves and attendance records for target month
+    const [leavesSnapshot, attendanceSnapshot] = await Promise.all([
+      this.db.collection('leave_requests').where('status', '==', 'approved').get(),
+      this.db.collection('attendance_records').get(),
+    ]);
     const allLeaves = leavesSnapshot.docs
       .map((d) => d.data())
       .filter((l: any) => l.leaveStartDate && l.leaveStartDate.startsWith(targetMonthPrefix));
+    const allAttendance = attendanceSnapshot.docs
+      .map((d) => d.data())
+      .filter((att: any) => att.workDate && att.workDate.startsWith(targetMonthPrefix));
 
     // Aggregate report per staff member
     return staff.map((member) => {
@@ -943,11 +957,39 @@ export class RosterService {
       const additionalShifts = userAssignments.filter((a: any) => a.assignmentType === 'additional');
 
       const scheduledHours = scheduledAssignments.reduce(
-        (sum: number, a: any) => sum + (Number(a.scheduledHours) || 8),
+        (sum: number, a: any) => sum + (Number(a.scheduledHours) || 7.5),
         0,
       );
 
+      // Compute actual worked hours from attendance CHECK_IN / CHECK_OUT pairs
+      const userAttendance = allAttendance.filter((att: any) => att.userId === member.uid);
+      const byAssignment = new Map<string, { inTime?: number; outTime?: number }>();
+      for (const att of userAttendance) {
+        const key = att.assignmentId || att.workDate;
+        const entry = byAssignment.get(key) || {};
+        const ts = new Date(att.timestamp).getTime();
+        if (att.type === 'CHECK_IN') entry.inTime = ts;
+        if (att.type === 'CHECK_OUT') entry.outTime = ts;
+        byAssignment.set(key, entry);
+      }
+
+      let actualWorkedHours = 0;
+      for (const [assignmentId, pair] of byAssignment.entries()) {
+        if (pair.inTime && pair.outTime && pair.outTime > pair.inTime) {
+          actualWorkedHours += (pair.outTime - pair.inTime) / 3600000;
+        } else if (pair.inTime) {
+          const matched = scheduledAssignments.find((a: any) => a.id === assignmentId);
+          actualWorkedHours += Number(matched?.scheduledHours) || 7.5;
+        }
+      }
+
       const userLeaves = allLeaves.filter((l: any) => l.requesterId === member.uid);
+      const approvedLeaveDays = userLeaves.reduce((days: number, l: any) => {
+        const start = new Date(`${l.leaveStartDate}T00:00:00Z`).getTime();
+        const end = new Date(`${l.leaveEndDate || l.leaveStartDate}T00:00:00Z`).getTime();
+        if (isNaN(start) || isNaN(end) || end < start) return days + 1;
+        return days + Math.round((end - start) / 86400000) + 1;
+      }, 0);
 
       return {
         uid: member.uid,
@@ -959,8 +1001,8 @@ export class RosterService {
         year,
         workingDays: scheduledAssignments.length,
         scheduledHours: Math.round(scheduledHours * 10) / 10,
-        actualWorkedHours: Math.round(scheduledHours * 10) / 10, // verified baseline
-        approvedLeaveDays: userLeaves.length,
+        actualWorkedHours: Math.round(actualWorkedHours * 10) / 10,
+        approvedLeaveDays,
         replacementShiftsCount: replacementShifts.length,
         additionalShiftsCount: additionalShifts.length,
       };

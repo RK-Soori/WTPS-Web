@@ -32,6 +32,7 @@ interface InventoryItem {
   itemName: string;
   category: string;
   chemicalRole?: string;
+  chemicalSubCategory?: string;
   quantity: number;
   unit: string;
   minThreshold: number;
@@ -39,6 +40,10 @@ interface InventoryItem {
   unitCost?: number;
   storageLocation?: string;
   dailyUsageRate?: number;
+  avgDailyConsumption?: number;
+  batchNumber?: string;
+  hazardClass?: string;
+  supplierName?: string;
   lastUpdated?: string;
 }
 
@@ -89,19 +94,19 @@ export default function InventoryTab({
   const [subPage, setSubPage] = useState<SubPage>("overview");
   const [search, setSearch] = useState("");
 
-  // ΓöÇΓöÇ Add New Chemical form state ΓöÇΓöÇ
+  // ── Add New Chemical form state ──
   const [newName, setNewName] = useState("");
   const [newCategory, setNewCategory] = useState("Chemical");
   const [newRole, setNewRole] = useState("Coagulant");
-  const [newQty, setNewQty] = useState("100");
+  const [newQty, setNewQty] = useState("");
   const [newUnit, setNewUnit] = useState("kg");
-  const [newCost, setNewCost] = useState("2.50");
+  const [newCost, setNewCost] = useState("");
   const [newLocation, setNewLocation] = useState("");
   const [newUsageRate, setNewUsageRate] = useState("");
-  const [newThreshold, setNewThreshold] = useState("20");
+  const [newThreshold, setNewThreshold] = useState("");
   const [addLoading, setAddLoading] = useState(false);
 
-  // ΓöÇΓöÇ Stock Adjuster state ΓöÇΓöÇ
+  // ── Stock Adjuster state ──
   const [adjTarget, setAdjTarget] = useState(inventoryItems[0]?.id ?? "");
   const [adjMode, setAdjMode] = useState<"in" | "out">("in");
   const [adjQty, setAdjQty] = useState("");
@@ -111,28 +116,33 @@ export default function InventoryTab({
   const [adjReason, setAdjReason] = useState("");
   const [adjLoading, setAdjLoading] = useState(false);
 
-  // ΓöÇΓöÇ KPIs ΓöÇΓöÇ
-  const reorderAlerts = inventoryItems.filter((i) => i.status === "Low Stock").length;
+  // ── KPIs ──
+  const reorderAlerts = inventoryItems.filter((i) => i.status === "Low Stock" || i.status === "Critical" || i.status === "Expired").length;
 
   const shortestSupply = useMemo(() => {
-    const items = inventoryItems.filter(
-      (i) => i.dailyUsageRate && i.dailyUsageRate > 0
-    );
+    const items = inventoryItems.filter((i) => {
+      const rate = i.avgDailyConsumption ?? i.dailyUsageRate ?? 0;
+      return rate > 0;
+    });
     if (!items.length) return null;
-    const sorted = [...items].sort(
-      (a, b) => a.quantity / (a.dailyUsageRate || 1) - b.quantity / (b.dailyUsageRate || 1)
-    );
+    const sorted = [...items].sort((a, b) => {
+      const rateA = a.avgDailyConsumption ?? a.dailyUsageRate ?? 1;
+      const rateB = b.avgDailyConsumption ?? b.dailyUsageRate ?? 1;
+      return a.quantity / rateA - b.quantity / rateB;
+    });
     const item = sorted[0];
-    const days = (item.quantity / (item.dailyUsageRate || 1)).toFixed(1);
+    const rate = item.avgDailyConsumption ?? item.dailyUsageRate ?? 1;
+    const days = (item.quantity / rate).toFixed(1);
     return { days, name: item.itemName };
   }, [inventoryItems]);
 
   const chemCost = useMemo(() => {
-    const total = inventoryItems.reduce(
-      (sum, i) => sum + (i.unitCost ?? 0) * i.quantity,
-      0
-    );
-    return total > 0 ? `$${(total / 10000).toFixed(3)}` : "$0.042";
+    const dailySpend = inventoryItems.reduce((sum, i) => {
+      const rate = i.avgDailyConsumption ?? i.dailyUsageRate ?? 0;
+      return sum + (i.unitCost ?? 0) * rate;
+    }, 0);
+    // Nominal 3,600 m3/day plant capacity (150 m3/h * 24h)
+    return dailySpend > 0 ? `$${(dailySpend / 3600).toFixed(3)}` : "$0.000";
   }, [inventoryItems]);
 
   // ΓöÇΓöÇ Filtered items ΓöÇΓöÇ
@@ -160,13 +170,15 @@ export default function InventoryTab({
         itemName: newName,
         category: newCategory,
         chemicalRole: newRole,
+        chemicalSubCategory: newCategory === "Chemical" ? newRole : undefined,
         quantity: qty,
         unit: newUnit,
         minThreshold: thresh,
-        status: qty <= thresh ? "Low Stock" : "In Stock",
-        unitCost: Number(newCost),
+        status: qty === 0 ? "Critical" : qty <= thresh ? "Low Stock" : "In Stock",
+        unitCost: Number(newCost) || 0,
         storageLocation: newLocation,
         dailyUsageRate: newUsageRate ? Number(newUsageRate) : 0,
+        avgDailyConsumption: newUsageRate ? Number(newUsageRate) : 0,
         lastUpdated: new Date().toISOString(),
         createdAt: serverTimestamp(),
       };
@@ -388,7 +400,7 @@ export default function InventoryTab({
                   <th className="py-3 px-5">Category</th>
                   <th className="py-3 px-5">Role</th>
                   <th className="py-3 px-5">Quantity</th>
-                  <th className="py-3 px-5">Trend (7d)</th>
+                  <th className="py-3 px-5">Daily Usage</th>
                   <th className="py-3 px-5">Location</th>
                   <th className="py-3 px-5">Days Supply</th>
                   <th className="py-3 px-5">Status</th>
@@ -397,9 +409,11 @@ export default function InventoryTab({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((item, idx) => {
+                  const dailyRate = item.avgDailyConsumption ?? item.dailyUsageRate ?? 0;
+                  const roleLabel = item.chemicalSubCategory ?? item.chemicalRole ?? "—";
                   const daysLeft =
-                    item.dailyUsageRate && item.dailyUsageRate > 0
-                      ? (item.quantity / item.dailyUsageRate).toFixed(1)
+                    dailyRate > 0
+                      ? (item.quantity / dailyRate).toFixed(1)
                       : "—";
                   return (
                     <tr key={`${item.id || 'inv'}-${idx}`} className="hover:bg-slate-50 transition-colors">
@@ -409,18 +423,23 @@ export default function InventoryTab({
                           {item.category}
                         </span>
                       </td>
-                      <td className="py-3.5 px-5 text-slate-500 text-xs">{item.chemicalRole ?? "ΓÇö"}</td>
+                      <td className="py-3.5 px-5 text-slate-500 text-xs">{roleLabel}</td>
                       <td className="py-3.5 px-5 font-medium text-slate-800">
                         {item.quantity} {item.unit}
                       </td>
-                      <td className="py-3.5 px-5 text-slate-500 text-xs">{item.storageLocation ?? "ΓÇö"}</td>
-                      <td className="py-3.5 px-5 text-slate-700 text-xs font-medium">{daysLeft !== "ΓÇö" ? `${daysLeft} days` : "ΓÇö"}</td>
+                      <td className="py-3.5 px-5 text-slate-500 text-xs">
+                        {dailyRate > 0 ? `${dailyRate} ${item.unit}/d` : "—"}
+                      </td>
+                      <td className="py-3.5 px-5 text-slate-500 text-xs">{item.storageLocation ?? "—"}</td>
+                      <td className="py-3.5 px-5 text-slate-700 text-xs font-medium">{daysLeft !== "—" ? `${daysLeft} days` : "—"}</td>
                       <td className="py-3.5 px-5">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                            item.status === "Low Stock"
-                              ? "bg-amber-50 text-amber-700 border-amber-200"
-                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            item.status === "Critical" || item.status === "Expired"
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              : item.status === "Low Stock"
+                                ? "bg-amber-50 text-amber-700 border-amber-200"
+                                : "bg-emerald-50 text-emerald-700 border-emerald-200"
                           }`}
                         >
                           {item.status}
@@ -451,7 +470,7 @@ export default function InventoryTab({
                 })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-400 text-sm">
+                    <td colSpan={isAdmin ? 9 : 8} className="py-12 text-center text-slate-400 text-sm">
                       No items found. Add a chemical to get started.
                     </td>
                   </tr>

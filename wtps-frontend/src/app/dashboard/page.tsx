@@ -70,12 +70,13 @@ export default function OperationalDashboard() {
   useEffect(() => { setMounted(true); }, []);
 
   // Operator log form
-  const [opInfluent, setOpInfluent] = useState("150.0");
-  const [opEffluent, setOpEffluent] = useState("145.0");
-  const [opPh, setOpPh] = useState("7.4");
-  const [opCod, setOpCod] = useState("42");
-  const [opBod, setOpBod] = useState("12");
-  const [opTss, setOpTss] = useState("8");
+  const [opInfluent, setOpInfluent] = useState("");
+  const [opEffluent, setOpEffluent] = useState("");
+  const [opPh, setOpPh] = useState("");
+  const [opInfluentCod, setOpInfluentCod] = useState("");
+  const [opCod, setOpCod] = useState("");
+  const [opBod, setOpBod] = useState("");
+  const [opTss, setOpTss] = useState("");
   const [opRemarks, setOpRemarks] = useState("");
   const [opPhoto, setOpPhoto] = useState<string | null>(null);
   const [opValidationError, setOpValidationError] = useState<string | null>(null);
@@ -83,15 +84,15 @@ export default function OperationalDashboard() {
   // Inventory form
   const [invName, setInvName] = useState("");
   const [invCategory, setInvCategory] = useState("Chemical");
-  const [invQty, setInvQty] = useState("100");
+  const [invQty, setInvQty] = useState("");
   const [invUnit, setInvUnit] = useState("kg");
-  const [invThreshold, setInvThreshold] = useState("20");
+  const [invThreshold, setInvThreshold] = useState("");
 
   // Compliance form
   const [compParam, setCompParam] = useState("pH");
-  const [compVal, setCompVal] = useState("7.2");
+  const [compVal, setCompVal] = useState("");
   const [compLimit, setCompLimit] = useState("8.5");
-  const [compUnit, setCompUnit] = useState("pH");
+  const [compUnit, setCompUnit] = useState("mg/L");
 
   // Consultant log form
   const [consTopic, setConsTopic] = useState("");
@@ -102,6 +103,7 @@ export default function OperationalDashboard() {
   const [maintEquip, setMaintEquip] = useState("");
   const [maintType, setMaintType] = useState("Preventive");
   const [maintDesc, setMaintDesc] = useState("");
+  const [maintCost, setMaintCost] = useState("");
 
   // Edit modal
   const [editTarget, setEditTarget] = useState<{ collection: string; record: any } | null>(null);
@@ -154,28 +156,29 @@ export default function OperationalDashboard() {
     const unsubs: (() => void)[] = [];
 
     const attach = (colName: string, setter: (d: any[]) => void) => {
+      const sortField = colName === "inventory" ? "lastUpdated" : "timestamp";
       try {
-        const q = query(collection(db, colName), orderBy("timestamp", "desc"));
+        const q = query(collection(db, colName), orderBy(sortField, "desc"));
         const unsub = onSnapshot(
           q,
           (snap: any) => {
             if (!active) return;
             const docs = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
             const uniqueDocs = Array.from(new Map(docs.map((item: any) => [item.id, item])).values());
-            setter(uniqueDocs.length > 0 ? uniqueDocs : getDefaults(colName));
+            setter(uniqueDocs);
             setLoadingData(false);
           },
           (err: any) => {
             if (!active) return;
             console.warn(`onSnapshot notice on ${colName}:`, err);
-            setter(getDefaults(colName));
+            setter([]);
             setLoadingData(false);
           }
         );
         unsubs.push(unsub);
       } catch (e) {
         if (!active) return;
-        setter(getDefaults(colName));
+        setter([]);
         setLoadingData(false);
       }
     };
@@ -219,86 +222,6 @@ export default function OperationalDashboard() {
     };
   }, [user?.uid, user?.role, user?.status]);
 
-  // ΓöÇΓöÇ Default fallback data ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
-  const getDefaults = (col: string): any[] => {
-    switch (col) {
-      case "operator_logs":
-        return [
-          { id: "1", influentFlowRate: 150.0, effluentFlowRate: 145.0, phLevel: 7.4, codLevel: 42, bodLevel: 12, tssLevel: 8, remarks: "Normal shift operational parameters", operatorName: "Op. John", timestamp: new Date().toISOString() },
-          { id: "2", influentFlowRate: 140.0, effluentFlowRate: 138.0, phLevel: 7.2, codLevel: 45, bodLevel: 15, tssLevel: 10, remarks: "Equalization pump calibrated", operatorName: "Op. Alex", timestamp: new Date(Date.now() - 3600000 * 5).toISOString() },
-        ];
-      case "inventory":
-        return [
-          {
-            id: "1", itemName: "Poly Aluminium Chloride (PAC) 30%", category: "Chemical",
-            chemicalSubCategory: "Coagulant", quantity: 3500, unit: "Liters",
-            storageLocation: "Chemical Shed Bulk Tank-01", tankCapacityLiters: 10000,
-            minThreshold: 1000, reorderPoint: 2000, avgDailyConsumption: 250,
-            daysOfSupplyRemaining: 14.0, concentrationPurity: "30% Liquid",
-            batchNumber: "PAC-2026-08A", expiryDate: "2027-08-30",
-            hazardClass: "Corrosive", requiredPpe: ["Face Shield", "Acid Apron", "Neoprene Gloves"],
-            unitCost: 1.85, supplierName: "PureFlow Chemical Co.", status: "In Stock",
-            lastUpdated: new Date().toISOString()
-          },
-          {
-            id: "2", itemName: "Sodium Hypochlorite 12.5% (Liquid Chlorine)", category: "Chemical",
-            chemicalSubCategory: "Disinfectant", quantity: 850, unit: "Liters",
-            storageLocation: "Disinfection Building Tank B", tankCapacityLiters: 3000,
-            minThreshold: 500, reorderPoint: 1000, avgDailyConsumption: 180,
-            daysOfSupplyRemaining: 4.7, concentrationPurity: "12.5% Active Chlorine",
-            batchNumber: "SH-2026-079B", expiryDate: "2026-11-15",
-            hazardClass: "Corrosive", requiredPpe: ["Full Face Mask", "Rubber Suit", "Chemical Gloves"],
-            unitCost: 2.10, supplierName: "ChlorTech Supplies", status: "Low Stock",
-            lastUpdated: new Date().toISOString()
-          },
-          {
-            id: "3", itemName: "Hydrated Lime (Calcium Hydroxide)", category: "Chemical",
-            chemicalSubCategory: "pH Adjuster", quantity: 4500, unit: "kg",
-            storageLocation: "Chemical Dry Store Bay 3", minThreshold: 1000, reorderPoint: 2000,
-            avgDailyConsumption: 150, daysOfSupplyRemaining: 30.0,
-            concentrationPurity: "95% Pure Dry Powder", batchNumber: "HL-88392",
-            expiryDate: "2028-01-01", hazardClass: "Toxic",
-            requiredPpe: ["Dust Mask N95", "Goggles", "Work Gloves"],
-            unitCost: 0.65, supplierName: "National Lime Ltd", status: "In Stock",
-            lastUpdated: new Date().toISOString()
-          },
-          {
-            id: "4", itemName: "Silica Sand Filter Media (0.5-1.2mm)", category: "Filter Media",
-            quantity: 120, unit: "Bags", storageLocation: "Warehouse Filter Storage Racks",
-            minThreshold: 30, reorderPoint: 50, avgDailyConsumption: 0.5,
-            daysOfSupplyRemaining: 240.0, unitCost: 15.00,
-            supplierName: "AquaFilter Media Corp", status: "In Stock",
-            lastUpdated: new Date().toISOString()
-          },
-          {
-            id: "5", itemName: "Dosing Pump Diaphragm Service Kit (DP-202)", category: "Spare Part",
-            quantity: 4, unit: "Units", storageLocation: "Maintenance Spare Parts Cabinet 4B",
-            minThreshold: 2, reorderPoint: 3, avgDailyConsumption: 0.05,
-            daysOfSupplyRemaining: 80.0, equipmentMappedTo: "Coagulant Dosing Pump DP-202",
-            manufacturerPartNo: "PROMINENT-102938", unitCost: 185.00,
-            supplierName: "ProMinent Fluid Controls", status: "In Stock",
-            lastUpdated: new Date().toISOString()
-          },
-        ];
-      case "compliance_records":
-        return [
-          { id: "1", parameterName: "pH Level", measuredValue: 7.4, permissibleLimit: 8.5, unit: "pH", status: "Compliant", recordedBy: "Eng. Smith", timestamp: new Date().toISOString() },
-          { id: "2", parameterName: "COD", measuredValue: 42, permissibleLimit: 50, unit: "mg/L", status: "Compliant", recordedBy: "Eng. Smith", timestamp: new Date().toISOString() },
-          { id: "3", parameterName: "TSS", measuredValue: 32, permissibleLimit: 30, unit: "mg/L", status: "Violation", recordedBy: "Sup. Dave", timestamp: new Date(Date.now() - 3600000 * 2).toISOString() },
-        ];
-      case "consultant_logs":
-        return [
-          { id: "1", topic: "Biological Aeration Optimization", observation: "MLSS concentration in Aeration Tank 2 maintained at 3,200 mg/L.", recommendations: "Increase DO setpoint to 2.5 mg/L during peak influent load.", consultantName: "Dr. Aris (Consultant)", timestamp: new Date().toISOString() },
-        ];
-      case "maintenance_logs":
-        return [
-          { id: "1", equipmentName: "Main Aeration Blower #1", maintenanceType: "Preventive", description: "Oil replacement & filter cleaning.", technicianName: "Eng. Tech", status: "Completed", cost: 120, timestamp: new Date().toISOString() },
-        ];
-      default:
-        return [];
-    }
-  };
-
   const handleLogout = async () => {
     await logout();
     router.push("/login");
@@ -329,17 +252,14 @@ export default function OperationalDashboard() {
   };
 
   const codRemovalEfficiency = (): string => {
-    const influent = Number(opCod);
-    const effluent = Number(opEffluent);
-    if (!influent) return "ΓÇö";
-    // Using effluent as effluent COD approximation relative to flow ratio
-    // Real formula: ((Influent_COD - Effluent_COD) / Influent_COD) * 100
-    // Here we compute based on flow-adjusted removal
-    const val = (((influent - Number(opBod)) / influent) * 100).toFixed(1);
+    const infCod = Number(opInfluentCod);
+    const effCod = Number(opCod);
+    if (!infCod || infCod <= 0 || isNaN(effCod)) return "—";
+    const val = (((infCod - effCod) / infCod) * 100).toFixed(1);
     return `${val}%`;
   };
 
-  // ΓöÇΓöÇ Firestore Write Helpers ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── Firestore Write Helpers ──────────────────────────────────────────────────
   const firestoreAdd = async (colName: string, data: Record<string, any>): Promise<{ success: boolean; error?: string; docId?: string }> => {
     // 1. Try client Firestore write
     try {
@@ -380,11 +300,10 @@ export default function OperationalDashboard() {
       console.warn("Backend API write fallback notice:", backErr);
     }
 
-    // 3. Fallback to optimistic local ID so the UI never crashes or blocks the user
-    return { success: true, docId: `loc-${Date.now()}` };
+    return { success: false, error: `Failed to save record to ${colName}.` };
   };
 
-  // ΓöÇΓöÇ Form Handlers ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── Form Handlers ────────────────────────────────────────────────────────────
   const handleAddOperatorLog = async (e: React.FormEvent) => {
     e.preventDefault();
     setOpValidationError(null);
@@ -392,35 +311,32 @@ export default function OperationalDashboard() {
     if (err) { setOpValidationError(err); return; }
 
     const influent = Number(opInfluent);
-    const codVal = Number(opCod);
+    const effCod = Number(opCod);
+    const infCod = Number(opInfluentCod) || 0;
     const bodVal = Number(opBod);
-    const removalEff = influent > 0 ? (((codVal - bodVal) / codVal) * 100).toFixed(1) : "0";
+    const removalEff = infCod > 0 ? Number((((infCod - effCod) / infCod) * 100).toFixed(1)) : null;
 
     const newLog = {
       influentFlowRate: influent,
       effluentFlowRate: Number(opEffluent),
       phLevel: Number(opPh),
-      codLevel: codVal,
+      ...(infCod > 0 ? { influentCod: infCod } : {}),
+      codLevel: effCod,
       bodLevel: bodVal,
       tssLevel: Number(opTss),
-      codRemovalEfficiency: `${removalEff}%`,
+      ...(removalEff !== null ? { codRemovalEfficiency: removalEff } : {}),
       remarks: opRemarks || "Shift entry",
+      operatorUid: user?.uid || "",
       operatorName: user?.name || "Operator",
+      proofUrl: opPhoto || "",
       photoProof: opPhoto,
     };
 
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-
-    // Write to Firestore / Backend
     const res = await firestoreAdd("operator_logs", newLog);
-
-    // Optimistically update operator logs list ensuring no duplicate IDs
-    const docId = res.docId || Date.now().toString();
-    setOperatorLogs((prev) => [
-      { id: docId, ...newLog, timestamp: new Date().toISOString() },
-      ...prev.filter((item) => item.id !== docId),
-    ]);
+    if (!res.success) {
+      triggerError(res.error || "Failed to save operator log.");
+      return;
+    }
 
     setOpRemarks("");
     setOpPhoto(null);
@@ -458,22 +374,33 @@ export default function OperationalDashboard() {
     e.preventDefault();
     const val = Number(compVal);
     const limit = Number(compLimit);
+    const isPh = compParam.toLowerCase().includes("ph");
+    const status = isPh
+      ? val < 6.0 || val > 8.5
+        ? "Violation"
+        : val < 6.5 || val > 8.0
+          ? "Warning"
+          : "Compliant"
+      : val > limit
+        ? "Violation"
+        : val > limit * 0.85
+          ? "Warning"
+          : "Compliant";
+    const unit = isPh ? "pH" : compParam.toLowerCase().includes("flow") ? "m³/h" : compUnit || "mg/L";
     const newRec = {
       parameterName: compParam,
       measuredValue: val,
       permissibleLimit: limit,
-      unit: compUnit,
-      status: val > limit ? "Violation" : "Compliant",
+      unit,
+      status,
       recordedBy: user?.name || "User",
     };
 
     const res = await firestoreAdd("compliance_records", newRec);
-    const compId = res.docId || Date.now().toString();
-
-    setComplianceRecords((prev) => [
-      { id: compId, ...newRec, timestamp: new Date().toISOString() },
-      ...prev.filter((item) => item.id !== compId),
-    ]);
+    if (!res.success) {
+      triggerError(res.error || "Failed to save compliance record.");
+      return;
+    }
 
     triggerSuccess("Compliance parameter recorded.");
   };
@@ -489,12 +416,10 @@ export default function OperationalDashboard() {
     };
 
     const res = await firestoreAdd("consultant_logs", newLog);
-    const consId = res.docId || Date.now().toString();
-
-    setConsultantLogs((prev) => [
-      { id: consId, ...newLog, timestamp: new Date().toISOString() },
-      ...prev.filter((item) => item.id !== consId),
-    ]);
+    if (!res.success) {
+      triggerError(res.error || "Failed to save consultant log.");
+      return;
+    }
 
     setConsTopic(""); setConsObs(""); setConsRec("");
     triggerSuccess("Consultant audit log created.");
@@ -509,18 +434,16 @@ export default function OperationalDashboard() {
       description: maintDesc,
       technicianName: user?.name || "Technician",
       status: "Completed",
-      cost: 150,
+      cost: Number(maintCost) || 0,
     };
 
     const res = await firestoreAdd("maintenance_logs", newLog);
-    const maintId = res.docId || Date.now().toString();
+    if (!res.success) {
+      triggerError(res.error || "Failed to save maintenance log.");
+      return;
+    }
 
-    setMaintenanceLogs((prev) => [
-      { id: maintId, ...newLog, timestamp: new Date().toISOString() },
-      ...prev.filter((item) => item.id !== maintId),
-    ]);
-
-    setMaintEquip(""); setMaintDesc("");
+    setMaintEquip(""); setMaintDesc(""); setMaintCost("");
     triggerSuccess("Maintenance log saved.");
   };
 
@@ -608,8 +531,33 @@ export default function OperationalDashboard() {
     setShowReportModal(true);
   };
 
-  // ΓöÇΓöÇ Latest log for overview metrics ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── Live aggregated metrics from Firestore ───────────────────────────────────
   const latestLog = operatorLogs[0];
+  const avgEffluentCod =
+    operatorLogs.length > 0
+      ? (operatorLogs.reduce((s, l) => s + (Number(l.codLevel) || 0), 0) / operatorLogs.length).toFixed(1)
+      : null;
+  const codRemovalLogs = operatorLogs
+    .map((l) => parseFloat(l.codRemovalEfficiency))
+    .filter((v) => !isNaN(v));
+  const avgCodRemovalPct =
+    codRemovalLogs.length > 0
+      ? `${(codRemovalLogs.reduce((s, v) => s + v, 0) / codRemovalLogs.length).toFixed(1)}%`
+      : "—";
+  const avgEffluentFlowM3h =
+    operatorLogs.length > 0
+      ? operatorLogs.reduce((s, l) => s + (Number(l.effluentFlowRate) || 0), 0) / operatorLogs.length
+      : 0;
+  const dailyChemCost = inventoryItems.reduce((sum, item) => {
+    const dailyRate = Number(item.avgDailyConsumption ?? item.dailyUsageRate) || 0;
+    const unitCost = Number(item.unitCost) || 0;
+    return sum + dailyRate * unitCost;
+  }, 0);
+  const dailyTreatedM3 = avgEffluentFlowM3h * 24;
+  const liveTreatmentCostPerM3 =
+    dailyTreatedM3 > 0
+      ? ((dailyChemCost + dailyTreatedM3 * 0.055) / dailyTreatedM3).toFixed(3)
+      : null;
 
   // Return null before client hydration is complete.
   // Returning a spinner here causes a server/client tree mismatch because the
@@ -695,10 +643,12 @@ export default function OperationalDashboard() {
                   <span>Influent / Outflow</span>
                   <Droplets className="w-4 h-4 text-blue-500" />
                 </div>
-                <div className="text-2xl font-bold text-slate-900 mt-2">{latestLog?.influentFlowRate ?? 150} / {latestLog?.effluentFlowRate ?? 145} <span className="text-xs text-slate-500 font-normal">m┬│/h</span></div>
+                <div className="text-2xl font-bold text-slate-900 mt-2">
+                  {latestLog ? `${latestLog.influentFlowRate} / ${latestLog.effluentFlowRate}` : "—"} <span className="text-xs text-slate-500 font-normal">m³/h</span>
+                </div>
                 <div className="text-xs text-emerald-600 mt-2 flex items-center gap-1 font-medium">
                   <TrendingUp className="w-3 h-3" />
-                  <span>Effluent Flow Rate Compliant</span>
+                  <span>{latestLog ? (latestLog.effluentFlowRate <= latestLog.influentFlowRate ? "Mass Balance Verified" : "Flow Check Required") : "Awaiting Telemetry"}</span>
                 </div>
               </div>
 
@@ -707,8 +657,8 @@ export default function OperationalDashboard() {
                   <span>Avg COD Conc.</span>
                   <Activity className="w-4 h-4 text-indigo-500" />
                 </div>
-                <div className="text-2xl font-bold text-slate-900 mt-2">{latestLog?.codLevel ?? 42} <span className="text-xs text-slate-500 font-normal">mg/L</span></div>
-                <div className="text-xs text-slate-500 mt-2">COD Removal: {latestLog?.codRemovalEfficiency ?? "ΓÇö"}</div>
+                <div className="text-2xl font-bold text-slate-900 mt-2">{avgEffluentCod ?? "—"} <span className="text-xs text-slate-500 font-normal">mg/L</span></div>
+                <div className="text-xs text-slate-500 mt-2">Avg COD Removal: {avgCodRemovalPct}</div>
               </div>
 
               <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-sm">
@@ -718,8 +668,8 @@ export default function OperationalDashboard() {
                 </div>
                 <div className="text-2xl font-bold text-emerald-600 mt-2">
                   {complianceRecords.length > 0
-                    ? `${((complianceRecords.filter((r) => r.status === "Compliant").length / complianceRecords.length) * 100).toFixed(1)}%`
-                    : "ΓÇö"}
+                    ? `${((complianceRecords.filter((r) => r.status !== "Violation").length / complianceRecords.length) * 100).toFixed(1)}%`
+                    : "—"}
                 </div>
                 <div className="text-xs text-slate-500 mt-2">CEA Sri Lanka Standards</div>
               </div>
@@ -729,8 +679,8 @@ export default function OperationalDashboard() {
                   <span>Treatment Cost</span>
                   <Building className="w-4 h-4 text-amber-500" />
                 </div>
-                <div className="text-2xl font-bold text-amber-600 mt-2">$0.42 <span className="text-xs text-slate-500 font-normal">/ m┬│</span></div>
-                <div className="text-xs text-slate-500 mt-2">Power & Chemical Usage</div>
+                <div className="text-2xl font-bold text-amber-600 mt-2">{liveTreatmentCostPerM3 ? `$${liveTreatmentCostPerM3}` : "—"} <span className="text-xs text-slate-500 font-normal">/ m³</span></div>
+                <div className="text-xs text-slate-500 mt-2">Power &amp; Chemical Usage</div>
               </div>
             </div>
 
@@ -739,7 +689,7 @@ export default function OperationalDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Main Quality Parameters</h3>
-                  <p className="text-sm text-slate-500">Live thresholds & effluent limits ΓÇö CEA Sri Lanka</p>
+                  <p className="text-sm text-slate-500">Live thresholds &amp; effluent limits — CEA Sri Lanka (Gazette 2264/17)</p>
                 </div>
                 <button
                   id="btn-generate-report"
@@ -753,22 +703,22 @@ export default function OperationalDashboard() {
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {[
-                  { label: "PH VALUE", val: `${latestLog?.phLevel ?? 7.4} pH`, range: "Range: 6.5 ΓÇô 8.5 pH", ok: (latestLog?.phLevel ?? 7.4) >= 6.5 && (latestLog?.phLevel ?? 7.4) <= 8.5 },
-                  { label: "COD", val: `${latestLog?.codLevel ?? 42} mg/L`, range: "Max Limit: 50 mg/L", ok: (latestLog?.codLevel ?? 42) <= 50 },
-                  { label: "BOD", val: `${latestLog?.bodLevel ?? 12} mg/L`, range: "Max Limit: 30 mg/L", ok: (latestLog?.bodLevel ?? 12) <= 30 },
-                  { label: "TSS", val: `${latestLog?.tssLevel ?? 8} mg/L`, range: "Max Limit: 30 mg/L", ok: (latestLog?.tssLevel ?? 8) <= 30 },
+                  { label: "PH VALUE", val: latestLog ? `${latestLog.phLevel} pH` : "—", range: "Range: 6.0 – 8.5 pH", ok: latestLog ? latestLog.phLevel >= 6.0 && latestLog.phLevel <= 8.5 : true },
+                  { label: "COD", val: latestLog ? `${latestLog.codLevel} mg/L` : "—", range: "Max Limit: 250 mg/L", ok: latestLog ? latestLog.codLevel <= 250 : true },
+                  { label: "BOD", val: latestLog ? `${latestLog.bodLevel} mg/L` : "—", range: "Max Limit: 30 mg/L", ok: latestLog ? latestLog.bodLevel <= 30 : true },
+                  { label: "TSS", val: latestLog ? `${latestLog.tssLevel} mg/L` : "—", range: "Max Limit: 50 mg/L", ok: latestLog ? latestLog.tssLevel <= 50 : true },
                 ].map((p) => (
                   <div key={p.label} className={`p-4 rounded-lg border ${p.ok ? "bg-slate-50 border-slate-200" : "bg-rose-50 border-rose-200"}`}>
                     <div className="text-xs text-slate-500 font-semibold uppercase tracking-wider">{p.label}</div>
                     <div className={`text-2xl font-bold mt-1 ${p.ok ? "text-slate-900" : "text-rose-700"}`}>{p.val}</div>
                     <div className={`text-xs mt-1 ${p.ok ? "text-slate-500" : "text-rose-500"}`}>{p.range}</div>
-                    {!p.ok && <div className="text-xs text-rose-600 font-bold mt-1">ΓÜá VIOLATION</div>}
+                    {!p.ok && <div className="text-xs text-rose-600 font-bold mt-1">⚠ VIOLATION</div>}
                   </div>
                 ))}
               </div>
 
               <div className="mt-8">
-                <CodChart />
+                <CodChart operatorLogs={operatorLogs} />
               </div>
             </div>
           </div>
@@ -809,16 +759,20 @@ export default function OperationalDashboard() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">pH Level <span className="text-slate-400 font-normal normal-case">(0 ΓÇô 14)</span></label>
+                        <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Influent COD (mg/L)</label>
+                        <input type="number" min="0" value={opInfluentCod} onChange={(e) => setOpInfluentCod(e.target.value)} placeholder="e.g. 760" className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">pH Level <span className="text-slate-400 font-normal normal-case">(0 – 14)</span></label>
                         <input type="number" step="0.1" min="0" max="14" value={opPh} onChange={(e) => setOpPh(e.target.value)}
                           className={`w-full px-3 py-2 bg-white border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${(Number(opPh) < 0 || Number(opPh) > 14) ? "border-rose-400 bg-rose-50" : "border-slate-300"}`}
                         />
-                        {(Number(opPh) < 0 || Number(opPh) > 14) && <p className="text-xs text-rose-500 mt-1">pH must be 0 ΓÇô 14</p>}
+                        {(Number(opPh) < 0 || Number(opPh) > 14) && <p className="text-xs text-rose-500 mt-1">pH must be 0 – 14</p>}
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">COD (mg/L)</label>
+                        <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Effluent COD (mg/L)</label>
                         <input type="number" min="0" value={opCod} onChange={(e) => setOpCod(e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                       </div>
                     </div>
@@ -841,7 +795,7 @@ export default function OperationalDashboard() {
                     <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                       <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider">COD Removal Efficiency (Auto)</div>
                       <div className="text-lg font-bold text-blue-900 mt-1">{codRemovalEfficiency()}</div>
-                      <div className="text-xs text-blue-600">= ((COD ΓêÆ BOD) / COD) ├ù 100</div>
+                      <div className="text-xs text-blue-600">= ((Influent COD − Effluent COD) / Influent COD) × 100</div>
                     </div>
 
                     <div>
@@ -889,14 +843,16 @@ export default function OperationalDashboard() {
                         <div className="bg-white border border-slate-200 p-2 rounded text-center text-xs"><div className="text-slate-500">BOD</div>{log.bodLevel ?? "ΓÇö"}</div>
                         <div className="bg-white border border-slate-200 p-2 rounded text-center text-xs"><div className="text-slate-500">TSS</div>{log.tssLevel ?? "ΓÇö"}</div>
                       </div>
-                      {log.codRemovalEfficiency && (
-                        <div className="text-xs text-blue-700 font-semibold mb-1">COD Removal: {log.codRemovalEfficiency}</div>
+                      {(log.codRemovalEfficiency !== undefined && log.codRemovalEfficiency !== null) && (
+                        <div className="text-xs text-blue-700 font-semibold mb-1">
+                          COD Removal: {String(log.codRemovalEfficiency).includes("%") ? log.codRemovalEfficiency : `${log.codRemovalEfficiency}%`}
+                        </div>
                       )}
                       <p className="text-sm text-slate-600 italic">"{log.remarks}"</p>
-                      {log.photoProof && (
-                        <div className="mt-2 relative inline-block group cursor-pointer" onClick={() => setViewPhoto(log.photoProof)}>
+                      {(log.photoProof || log.proofUrl) && (
+                        <div className="mt-2 relative inline-block group cursor-pointer" onClick={() => setViewPhoto(log.photoProof || log.proofUrl)}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={log.photoProof} alt="Shift proof" className="w-20 h-16 object-cover rounded border border-slate-200 transition-all group-hover:brightness-75" />
+                          <img src={log.photoProof || log.proofUrl} alt="Shift proof" className="w-20 h-16 object-cover rounded border border-slate-200 transition-all group-hover:brightness-75" />
                           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                             <div className="bg-black/60 rounded-full p-1">
                               <Maximize2 className="w-3.5 h-3.5 text-white" />
@@ -974,7 +930,13 @@ export default function OperationalDashboard() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${rec.status === "Violation" ? "bg-rose-50 border-rose-200 text-rose-700" : "bg-emerald-50 border-emerald-200 text-emerald-700"}`}>
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${
+                          rec.status === "Violation"
+                            ? "bg-rose-50 border-rose-200 text-rose-700"
+                            : rec.status === "Warning"
+                              ? "bg-amber-50 border-amber-200 text-amber-700"
+                              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+                        }`}>
                           {rec.status}
                         </span>
                         {isAdmin && (
@@ -1093,6 +1055,10 @@ export default function OperationalDashboard() {
                         <option value="Breakdown">Breakdown</option>
                         <option value="Calibration">Calibration</option>
                       </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Cost (USD)</label>
+                      <input type="number" min="0" step="1" value={maintCost} onChange={(e) => setMaintCost(e.target.value)} placeholder="e.g. 285" className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Description</label>

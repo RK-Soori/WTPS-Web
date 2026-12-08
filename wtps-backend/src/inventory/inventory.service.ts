@@ -96,6 +96,9 @@ export class InventoryService {
       requiredPpe: Array.isArray(data.requiredPpe) ? data.requiredPpe : ['Face Shield', 'Acid Gloves', 'Rubber Apron'],
       equipmentMappedTo: data.equipmentMappedTo || '',
       manufacturerPartNo: data.manufacturerPartNo || '',
+      ...(data.specificGravity !== undefined ? { specificGravity: Number(data.specificGravity) } : {}),
+      ...(data.activeChemicalMassKg !== undefined ? { activeChemicalMassKg: Number(data.activeChemicalMassKg) } : {}),
+      ...(data.storageCompatibilityGroup ? { storageCompatibilityGroup: data.storageCompatibilityGroup } : {}),
       unitCost: Number(data.unitCost) || 0,
       supplierName: data.supplierName || '',
       supplierContact: data.supplierContact || '',
@@ -118,12 +121,6 @@ export class InventoryService {
   async getInventory(): Promise<InventoryItem[]> {
     const snapshot = await this.firebaseService.db.collection('inventory').get();
     const items: InventoryItem[] = [];
-
-    // If empty, auto-seed default WTP items
-    if (snapshot.empty) {
-      this.logger.log('Inventory empty, seeding default Water Treatment Plant items...');
-      return this.seedDefaultWtpInventory();
-    }
 
     snapshot.forEach((doc) => {
       const data = doc.data() as InventoryItem;

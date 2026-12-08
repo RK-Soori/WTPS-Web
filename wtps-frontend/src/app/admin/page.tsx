@@ -168,7 +168,7 @@ export default function AdminPage() {
 
       try {
         const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-        await fetch(`${API_BASE_URL}/users/${targetUid}/role`, {
+        await fetch(`${API_BASE_URL}/auth/users/${targetUid}/role`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -255,7 +255,7 @@ export default function AdminPage() {
       // Attempt backend deletion (Firebase Auth removal via Admin SDK)
       try {
         const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-        await fetch(`${API_BASE_URL}/auth/users/${deleteTarget.uid}`, {
+        await fetch(`${API_BASE_URL}/users/${deleteTarget.uid}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -402,6 +402,7 @@ export default function AdminPage() {
                 <option value="Utility Engineer">Utility Engineer</option>
                 <option value="Consultant">Consultant</option>
                 <option value="Upper Management">Upper Management</option>
+                <option value="Business Owner">Business Owner</option>
                 <option value="Admin">Admin</option>
               </select>
 

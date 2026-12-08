@@ -1,9 +1,7 @@
 ﻿"use client";
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -15,72 +13,25 @@ import {
 } from 'recharts';
 import { Activity } from 'lucide-react';
 
-// ΓöÇΓöÇ Dataset per parameter ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
-const datasets: Record<string, { time: string; value: number }[]> = {
-  COD: [
-    { time: '06:00', value: 47 },
-    { time: '08:00', value: 44 },
-    { time: '10:00', value: 40 },
-    { time: '12:00', value: 55 },
-    { time: '14:00', value: 36 },
-    { time: '16:00', value: 42 },
-    { time: '18:00', value: 35 },
-  ],
-  BOD: [
-    { time: '06:00', value: 18 },
-    { time: '08:00', value: 15 },
-    { time: '10:00', value: 12 },
-    { time: '12:00', value: 22 },
-    { time: '14:00', value: 10 },
-    { time: '16:00', value: 14 },
-    { time: '18:00', value: 11 },
-  ],
-  PH: [
-    { time: '06:00', value: 7.1 },
-    { time: '08:00', value: 7.3 },
-    { time: '10:00', value: 7.2 },
-    { time: '12:00', value: 6.9 },
-    { time: '14:00', value: 7.5 },
-    { time: '16:00', value: 7.4 },
-    { time: '18:00', value: 7.3 },
-  ],
-  TSS: [
-    { time: '06:00', value: 12 },
-    { time: '08:00', value: 10 },
-    { time: '10:00', value: 8 },
-    { time: '12:00', value: 15 },
-    { time: '14:00', value: 7 },
-    { time: '16:00', value: 9 },
-    { time: '18:00', value: 6 },
-  ],
-  FLOW: [
-    { time: '06:00', value: 148 },
-    { time: '08:00', value: 155 },
-    { time: '10:00', value: 152 },
-    { time: '12:00', value: 160 },
-    { time: '14:00', value: 145 },
-    { time: '16:00', value: 150 },
-    { time: '18:00', value: 143 },
-  ],
-};
-
-// ΓöÇΓöÇ Per-parameter config ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ── Per-parameter config (CEA Sri Lanka Gazette No. 2264/17) ───────────────────
 const paramConfig: Record<
   string,
-  { color: string; gradient: [string, string]; label: string; unit: string; limit?: number }
+  { color: string; gradient: [string, string]; label: string; unit: string; field: string; limit?: number }
 > = {
   COD: {
     color: '#00e5ff',
     gradient: ['rgba(0,229,255,0.3)', 'rgba(0,229,255,0.0)'],
     label: 'COD (Chemical Oxygen Demand)',
     unit: 'mg/L',
-    limit: 50,
+    field: 'codLevel',
+    limit: 250,
   },
   BOD: {
     color: '#4ade80',
     gradient: ['rgba(74,222,128,0.3)', 'rgba(74,222,128,0.0)'],
     label: 'BOD (Biological Oxygen Demand)',
     unit: 'mg/L',
+    field: 'bodLevel',
     limit: 30,
   },
   PH: {
@@ -88,19 +39,23 @@ const paramConfig: Record<
     gradient: ['rgba(168,85,247,0.35)', 'rgba(168,85,247,0.0)'],
     label: 'pH Level',
     unit: 'pH',
+    field: 'phLevel',
+    limit: 8.5,
   },
   TSS: {
     color: '#f59e0b',
     gradient: ['rgba(245,158,11,0.35)', 'rgba(245,158,11,0.0)'],
     label: 'TSS (Total Suspended Solids)',
     unit: 'mg/L',
-    limit: 30,
+    field: 'tssLevel',
+    limit: 50,
   },
   FLOW: {
     color: '#3b82f6',
     gradient: ['rgba(59,130,246,0.35)', 'rgba(59,130,246,0.0)'],
     label: 'Effluent Flow Rate',
-    unit: 'm┬│/h',
+    unit: 'm³/h',
+    field: 'effluentFlowRate',
   },
 };
 
@@ -137,12 +92,32 @@ const CustomTooltip = ({
 };
 
 // ΓöÇΓöÇ Main Component ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
-export default function WaterQualityChart() {
+export default function WaterQualityChart({ operatorLogs = [] }: { operatorLogs?: any[] }) {
   const [activeParam, setActiveParam] = useState<(typeof TABS)[number]>('COD');
 
   const cfg = paramConfig[activeParam];
-  const data = datasets[activeParam];
   const gradientId = `grad-${activeParam}`;
+
+  const data = useMemo(() => {
+    const validLogs = operatorLogs
+      .filter((l) => l && l.timestamp && l[cfg.field] !== undefined && l[cfg.field] !== null)
+      .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
+      .slice(-14);
+
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Colombo',
+    });
+
+    return validLogs.map((l) => ({
+      time: fmt.format(new Date(l.timestamp)),
+      value: Number(l[cfg.field]),
+    }));
+  }, [operatorLogs, cfg.field]);
 
   return (
     <div
@@ -153,7 +128,7 @@ export default function WaterQualityChart() {
         border: '1px solid #1e293b',
       }}
     >
-      {/* ΓöÇΓöÇ Header row ΓöÇΓöÇ */}
+      {/* ── Header row ── */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -169,7 +144,7 @@ export default function WaterQualityChart() {
           </div>
         </div>
 
-        {/* ΓöÇΓöÇ Tab buttons ΓöÇΓöÇ */}
+        {/* ── Tab buttons ── */}
         <div style={{ display: 'flex', gap: 4 }}>
           {TABS.map((tab) => {
             const isActive = tab === activeParam;
@@ -196,8 +171,13 @@ export default function WaterQualityChart() {
         </div>
       </div>
 
-      {/* ΓöÇΓöÇ Chart ΓöÇΓöÇ */}
-      <ResponsiveContainer width="100%" height={260}>
+      {/* ── Chart ── */}
+      {data.length === 0 ? (
+        <div style={{ height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: 13 }}>
+          No telemetry logs recorded yet for {cfg.label}.
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={260}>
         <AreaChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: -10 }}>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -245,6 +225,7 @@ export default function WaterQualityChart() {
           />
         </AreaChart>
       </ResponsiveContainer>
+      )}
     </div>
   );
 }

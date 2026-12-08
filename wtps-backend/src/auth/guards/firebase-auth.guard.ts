@@ -21,33 +21,10 @@ export class FirebaseAuthGuard implements CanActivate {
     const token = authHeader.split('Bearer ')[1];
 
     try {
-      let uid: string;
-      let email: string;
-      let name: string;
-
-      try {
-        const decodedToken = await this.firebaseService.auth.verifyIdToken(token);
-        uid = decodedToken.uid;
-        email = decodedToken.email || '';
-        name = decodedToken.name || email.split('@')[0];
-      } catch (e) {
-        // Fallback for dev / token decoding if verification fails
-        if (token && token.length > 5) {
-          const parts = token.split('.');
-          if (parts.length === 3) {
-            const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString());
-            uid = payload.user_id || payload.sub || payload.uid || 'dev-user-id';
-            email = payload.email || 'user@wtps.com';
-            name = payload.name || 'WTPS User';
-          } else {
-            uid = token;
-            email = 'dev@wtps.com';
-            name = 'Dev User';
-          }
-        } else {
-          throw new UnauthorizedException('Invalid token format.');
-        }
-      }
+      const decodedToken = await this.firebaseService.auth.verifyIdToken(token);
+      const uid = decodedToken.uid;
+      const email = decodedToken.email || '';
+      const name = decodedToken.name || email.split('@')[0];
 
       // Fetch user profile from Firestore `users` collection
       const userDoc = await this.firebaseService.db.collection('users').doc(uid).get();

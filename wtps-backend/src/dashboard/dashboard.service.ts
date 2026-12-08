@@ -14,26 +14,32 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export class DashboardService {
   constructor(private readonly firebaseService: FirebaseService) {}
 
-  /** Group operator logs by day-of-week and compute per-day averages */
+  /** Group operator logs by day-of-week (Asia/Colombo) and compute per-day averages */
   private buildWeeklyChart(logs: FirebaseFirestore.QueryDocumentSnapshot[]): object[] {
-    // Initialise empty buckets for all 7 days
     const buckets: Record<string, DayBucket> = {};
     DAY_NAMES.forEach((d) => {
       buckets[d] = { influentSum: 0, effluentSum: 0, codSum: 0, count: 0 };
     });
 
+    const weekdayFmt = new Intl.DateTimeFormat('en-US', {
+      weekday: 'short',
+      timeZone: 'Asia/Colombo',
+    });
+
     logs.forEach((doc) => {
       const data = doc.data();
       if (!data.timestamp) return;
-      const dayName = DAY_NAMES[new Date(data.timestamp).getDay()];
+      const dt = new Date(data.timestamp);
+      if (isNaN(dt.getTime())) return;
+      const dayName = weekdayFmt.format(dt);
       const bucket = buckets[dayName];
+      if (!bucket) return;
       bucket.influentSum += Number(data.influentFlowRate) || 0;
       bucket.effluentSum += Number(data.effluentFlowRate) || 0;
       bucket.codSum += Number(data.codLevel) || 0;
       bucket.count++;
     });
 
-    // Return in Mon–Sun display order (Mon first)
     const displayOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return displayOrder.map((day) => {
       const b = buckets[day];
@@ -47,7 +53,6 @@ export class DashboardService {
   }
 
   async getDashboardSummary() {
-    // Fetch all four collections in parallel
     const [logsSnapshot, complianceSnapshot, inventorySnapshot, maintenanceSnapshot] =
       await Promise.all([
         this.firebaseService.db.collection('operator_logs').get(),
@@ -68,7 +73,7 @@ export class DashboardService {
       totalInfluent += Number(data.influentFlowRate) || 0;
       totalEffluent += Number(data.effluentFlowRate) || 0;
       const effluentCod = Number(data.codLevel) || 0;
-      const infCod = Number(data.influentCod) || (effluentCod * 3.5);
+      const infCod = Number(data.influentCod) || 0;
       totalCodSum += effluentCod;
       totalInfluentCodSum += infCod;
       logCount++;
@@ -84,13 +89,17 @@ export class DashboardService {
     });
 
     let lowStockCount = 0;
-    let totalChemicalCost = 0;
+    let dailyChemicalCost = 0;
     inventorySnapshot.forEach((doc) => {
       const data = doc.data();
-      if (data.status === 'Low Stock' || data.status === 'Critical') lowStockCount++;
-      const qty = Number(data.quantity) || 0;
-      const unitCost = Number(data.costPerUnit) || 1.5;
-      totalChemicalCost += (qty * unitCost);
+      if (data.status === 'Low Stock' || data.status === 'Critical' || data.status === 'Expired') {
+        lowStockCount++;
+      }
+      const dailyCons = Number(data.avgDailyConsumption ?? data.dailyUsageRate) || 0;
+      const unitCost = Number(data.unitCost) || 0;
+      if (dailyCons > 0 && unitCost > 0) {
+        dailyChemicalCost += dailyCons * unitCost;
+      }
     });
 
     let pendingMaintenance = 0;
@@ -99,50 +108,43 @@ export class DashboardService {
       if (data.status !== 'Completed') pendingMaintenance++;
     });
 
-    const avgEffluentCod = logCount > 0 ? (totalCodSum / logCount) : 42.5;
-    const avgInfluentCod = logCount > 0 ? (totalInfluentCodSum / logCount) : 150.0;
+    const avgEffluentFlowM3h = logCount > 0 ? totalEffluent / logCount : 0;
+    const avgInfluentFlowM3h = logCount > 0 ? totalInfluent / logCount : 0;
+    const avgEffluentCod = logCount > 0 ? totalCodSum / logCount : 0;
+    const avgInfluentCod = logCount > 0 ? totalInfluentCodSum / logCount : 0;
 
-    // Scientific Calculation: COD Removal Efficiency (%)
-    const codRemovalEfficiencyPct = avgInfluentCod > 0 
-      ? Number((((avgInfluentCod - avgEffluentCod) / avgInfluentCod) * 100).toFixed(1))
-      : 88.5;
+    const codRemovalEfficiencyPct =
+      avgInfluentCod > 0
+        ? Number((((avgInfluentCod - avgEffluentCod) / avgInfluentCod) * 100).toFixed(1))
+        : 0;
 
-    // Dynamic Treatment Cost per m3 Formula (Chemical + Energy Cost / Effluent Volume)
-    const treatedVol = totalEffluent || 12450;
-    const estimatedDailyEnergyCost = 150; // USD per day baseline
-    const treatmentCostPerM3 = treatedVol > 0 
-      ? Number(((totalChemicalCost * 0.05 + estimatedDailyEnergyCost) / treatedVol).toFixed(3))
-      : 0.42;
+    // Daily treated volume = avg hourly effluent flow * 24h; energy ~$0.055/m3 (~0.45 kWh/m3 @ $0.12/kWh)
+    const dailyTreatedVolumeM3 = avgEffluentFlowM3h * 24;
+    const dailyEnergyCost = dailyTreatedVolumeM3 * 0.055;
+    const treatmentCostPerM3 =
+      dailyTreatedVolumeM3 > 0
+        ? Number(((dailyChemicalCost + dailyEnergyCost) / dailyTreatedVolumeM3).toFixed(3))
+        : 0;
 
-    // Build chart data from real logs; use illustrative fallback if no data yet
-    const computedChart = this.buildWeeklyChart(logDocs);
-    const hasRealData = logDocs.length > 0;
-    const chartData = hasRealData
-      ? computedChart
-      : [
-          { day: 'Mon', influent: 140, effluent: 135, cod: 45 },
-          { day: 'Tue', influent: 160, effluent: 155, cod: 42 },
-          { day: 'Wed', influent: 150, effluent: 148, cod: 40 },
-          { day: 'Thu', influent: 175, effluent: 170, cod: 48 },
-          { day: 'Fri', influent: 165, effluent: 162, cod: 43 },
-          { day: 'Sat', influent: 130, effluent: 128, cod: 38 },
-          { day: 'Sun', influent: 125, effluent: 122, cod: 36 },
-        ];
+    const chartData = this.buildWeeklyChart(logDocs);
 
     return {
       summary: {
-        totalVolumeTreatedM3: treatedVol,
-        influentFlowRateM3h: logCount > 0 ? (totalInfluent / logCount).toFixed(1) : '150.0',
+        totalVolumeTreatedM3: Math.round(totalEffluent),
+        influentFlowRateM3h: avgInfluentFlowM3h.toFixed(1),
         avgCodMgL: avgEffluentCod.toFixed(1),
         codRemovalEfficiencyPct,
-        complianceRatePct: complianceSnapshot.size > 0 ? Math.round((compliantCount / complianceSnapshot.size) * 100) : 98,
+        complianceRatePct:
+          complianceSnapshot.size > 0
+            ? Math.round((compliantCount / complianceSnapshot.size) * 100)
+            : 0,
         activeViolations: violationCount,
         lowStockItems: lowStockCount,
         pendingMaintenance,
         treatmentCostPerM3,
       },
       chartData,
-      chartSource: hasRealData ? 'real' : 'illustrative',
+      chartSource: logDocs.length > 0 ? 'real' : 'empty',
     };
   }
 }
