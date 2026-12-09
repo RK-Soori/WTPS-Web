@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
+import ThemeToggle from "@/components/ThemeToggle";
+import NotificationCenter from "@/components/NotificationCenter";
 import { doc, updateDoc } from "firebase/firestore";
 import { updateProfile } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
@@ -93,12 +95,12 @@ export default function ProfilePage() {
     router.push("/login");
   };
 
-  // Return null while auth resolves ΓÇö avoids a server/client tree mismatch.
+  // Return null while auth resolves — avoids a server/client tree mismatch.
   // The root layout background already covers the flash during mount.
   if (authLoading || !user) return null;
 
   return (
-    <div suppressHydrationWarning className="flex h-screen bg-slate-50 overflow-hidden text-slate-900 font-sans">
+    <div suppressHydrationWarning className="flex h-screen bg-slate-50 dark:bg-[#0b0f19] overflow-hidden text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
       
       {/* Sidebar Component */}
       <Sidebar 
@@ -112,58 +114,62 @@ export default function ProfilePage() {
       <main className="flex-1 overflow-y-auto p-6 md:p-10">
         
         <div className="max-w-3xl mx-auto">
-          <div className="mb-8 flex items-center justify-between gap-4">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-blue-100 text-blue-600 rounded-xl">
+              <div className="p-3 bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded-xl">
                 <UserCircle className="w-8 h-8" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-slate-900 tracking-tight">My Profile</h1>
-                <p className="text-sm text-slate-500 mt-1">Manage your personal information and account settings.</p>
+                <h1 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">My Profile</h1>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage your personal information and account settings.</p>
               </div>
             </div>
-            {!isEditing && (
-              <button
-                onClick={() => setIsEditing(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg text-sm font-semibold transition-all shadow-sm cursor-pointer"
-              >
-                <Edit3 className="w-4 h-4" />
-                Edit Profile
-              </button>
-            )}
+            <div className="flex items-center gap-3">
+              <NotificationCenter />
+              <ThemeToggle variant="button" />
+              {!isEditing && (
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-shadow shadow-sm cursor-pointer"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  Edit Profile
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Feedback Message */}
           {message && (
             <div className={`mb-6 p-4 rounded-xl flex items-center gap-3 text-sm font-medium shadow-sm animate-fadeIn ${
               message.type === 'success' 
-                ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' 
-                : 'bg-rose-50 border border-rose-200 text-rose-800'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200' 
+                : 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-200'
             }`}>
               {message.type === 'success' ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-500 dark:text-emerald-400 shrink-0" />
               ) : (
-                <AlertCircle className="w-5 h-5 text-rose-500 shrink-0" />
+                <AlertCircle className="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0" />
               )}
               <span>{message.text}</span>
             </div>
           )}
 
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
             <div className="p-6 sm:p-8">
               
               <form onSubmit={handleSave} className="space-y-8">
                 
                 {/* Personal Information Section */}
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2 mb-4">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2 mb-4">
                     Personal Information
                   </h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Name */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                         Full Name
                       </label>
                       {isEditing ? (
@@ -174,11 +180,11 @@ export default function ProfilePage() {
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                            className="w-full pl-11 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-shadow"
                           />
                         </div>
                       ) : (
-                        <div className="text-sm font-medium text-slate-900 flex items-center gap-2 mt-1">
+                        <div className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2 mt-1">
                           {user.name || "N/A"}
                         </div>
                       )}
@@ -186,7 +192,7 @@ export default function ProfilePage() {
 
                     {/* Phone Number */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                         Phone Number
                       </label>
                       {isEditing ? (
@@ -197,11 +203,11 @@ export default function ProfilePage() {
                             required
                             value={phoneNumber}
                             onChange={(e) => setPhoneNumber(e.target.value)}
-                            className="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                            className="w-full pl-11 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-shadow"
                           />
                         </div>
                       ) : (
-                        <div className="text-sm font-medium text-slate-900 flex items-center gap-2 mt-1">
+                        <div className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2 mt-1">
                           {user.phoneNumber || "Not provided"}
                         </div>
                       )}
@@ -216,7 +222,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-xl transition-all cursor-pointer"
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold rounded-xl transition-shadow cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                       Cancel
@@ -238,17 +244,17 @@ export default function ProfilePage() {
 
                 {/* System Information Section (Read-Only) */}
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2 mb-4">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2 mb-4">
                     System Information
                   </h3>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Email */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                         Email Address
                       </label>
-                      <div className="text-sm font-medium text-slate-700 flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                      <div className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60">
                         <Mail className="w-4 h-4 text-slate-400" />
                         {user.email}
                       </div>
@@ -256,21 +262,21 @@ export default function ProfilePage() {
 
                     {/* Role */}
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                         Assigned Role
                       </label>
-                      <div className="text-sm font-medium text-slate-700 flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                        <ShieldCheck className="w-4 h-4 text-purple-500" />
+                      <div className="text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60">
+                        <ShieldCheck className="w-4 h-4 text-purple-500 dark:text-purple-400" />
                         {user.role}
                       </div>
                     </div>
 
                     {/* UID */}
                     <div className="md:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                         System UID
                       </label>
-                      <div className="text-sm font-mono text-slate-500 flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 break-all">
+                      <div className="text-sm font-mono text-slate-600 dark:text-slate-400 flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60 break-all">
                         <Hash className="w-4 h-4 text-slate-400 shrink-0" />
                         {user.uid}
                       </div>

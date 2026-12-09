@@ -680,22 +680,27 @@ export default function RosterManagementPage() {
     };
   }, [selectedStaffForCalendar, workingHours, assignments, leaveRequests]);
 
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+  };
+
   // Shift badge helper
   const renderShiftBadge = (shiftCode: string, name: string) => {
-    let bg = "bg-blue-500/20 text-blue-300 border-blue-500/30";
-    let icon = <Sun className="w-3 h-3 text-blue-400" />;
+    let bg = "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30";
+    let icon = <Sun className="w-3 h-3 text-blue-600 dark:text-blue-400" />;
     if (shiftCode === "MORN") {
-      bg = "bg-amber-500/20 text-amber-300 border-amber-500/30";
-      icon = <Sun className="w-3 h-3 text-amber-400" />;
+      bg = "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30";
+      icon = <Sun className="w-3 h-3 text-amber-600 dark:text-amber-400" />;
     } else if (shiftCode === "EVE") {
-      bg = "bg-purple-500/20 text-purple-300 border-purple-500/30";
-      icon = <Sunset className="w-3 h-3 text-purple-400" />;
+      bg = "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/30";
+      icon = <Sunset className="w-3 h-3 text-purple-600 dark:text-purple-400" />;
     } else if (shiftCode === "NIGHT") {
-      bg = "bg-indigo-500/20 text-indigo-300 border-indigo-500/30";
-      icon = <Moon className="w-3 h-3 text-indigo-400" />;
+      bg = "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-300 dark:border-indigo-500/30";
+      icon = <Moon className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />;
     } else if (shiftCode === "GEN") {
-      bg = "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
-      icon = <Briefcase className="w-3 h-3 text-emerald-400" />;
+      bg = "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30";
+      icon = <Briefcase className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />;
     }
     return (
       <span
@@ -707,20 +712,28 @@ export default function RosterManagementPage() {
     );
   };
 
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f19] flex items-center justify-center">
+        <RefreshCw className="w-8 h-8 animate-spin text-blue-600 dark:text-cyan-400" />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 overflow-hidden font-sans transition-colors duration-200">
+    <div suppressHydrationWarning className="flex h-screen bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100 overflow-hidden font-sans transition-colors duration-200">
       {/* Sidebar Navigation */}
       <Sidebar
         userRole={userRole}
         userName={user?.name || "WTPS Staff"}
         userEmail={user?.email || ""}
-        onLogout={logout}
+        onLogout={handleLogout}
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-y-auto">
+      <main className="flex-1 flex flex-col overflow-y-auto">
         {/* Top Header */}
-        <header className="border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 backdrop-blur-md px-8 py-5 shrink-0 flex items-center justify-between sticky top-0 z-20 transition-colors duration-200">
+        <header className="border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 backdrop-blur-md px-4 sm:px-8 py-4 sm:py-5 shrink-0 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 transition-colors duration-200">
           <div>
             <div className="flex items-center gap-2">
               <CalendarClock className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
@@ -733,7 +746,7 @@ export default function RosterManagementPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Live plant clock */}
             <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-mono text-cyan-700 dark:text-cyan-300">
               <Clock4 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 animate-pulse" />
@@ -799,89 +812,89 @@ export default function RosterManagementPage() {
           </div>
         )}
 
-        <div className="p-8 space-y-6 flex-1">
+        <div className="p-4 sm:p-8 space-y-6 flex-1">
           {/* Summary Metric Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
             {/* Card 1: Live Active Shift */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-700/60 shadow-lg relative overflow-hidden">
-              <div className="flex items-center justify-between text-xs text-cyan-400 font-semibold mb-2">
+            <div className="p-5 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm dark:shadow-lg relative overflow-hidden">
+              <div className="flex items-center justify-between text-xs text-cyan-700 dark:text-cyan-400 font-semibold mb-2">
                 <span>Active Shift Now</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
               </div>
-              <div className="text-lg font-bold text-white truncate">
+              <div className="text-lg font-bold text-slate-900 dark:text-white truncate">
                 {activeStaff?.currentShift?.name || "No Active Shift"}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                 {activeStaff?.currentShift
                   ? `${activeStaff.currentShift.startTime} - ${activeStaff.currentShift.endTime}`
                   : "—"}
               </p>
-              <div className="mt-3 flex items-center gap-2 text-[10px] text-slate-300">
-                <span className="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300">
+              <div className="mt-3 flex items-center gap-2 text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-cyan-50 border border-cyan-200 text-cyan-700 dark:bg-cyan-950 dark:border-cyan-800 dark:text-cyan-300 font-medium">
                   {activeStaff?.scheduledStaff?.length || 0} On Duty
                 </span>
               </div>
             </div>
 
             {/* Card 2: Operators on Today */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-700/60 shadow-lg">
-              <div className="flex items-center justify-between text-xs text-blue-400 font-semibold mb-2">
+            <div className="p-5 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm dark:shadow-lg">
+              <div className="flex items-center justify-between text-xs text-blue-600 dark:text-blue-400 font-semibold mb-2">
                 <span>Operators Today</span>
-                <Users className="w-4 h-4 text-blue-400" />
+                <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </div>
-              <div className="text-2xl font-bold text-white">
+              <div className="text-2xl font-bold text-slate-900 dark:text-white">
                 {assignments.filter((a) => a.workDate === todayStr && a.userRole === "Operator" && a.status === "scheduled").length}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                 Total active operator assignments
               </p>
             </div>
 
             {/* Card 3: Supervisors & Consultants */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-700/60 shadow-lg">
-              <div className="flex items-center justify-between text-xs text-purple-400 font-semibold mb-2">
+            <div className="p-5 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm dark:shadow-lg">
+              <div className="flex items-center justify-between text-xs text-purple-600 dark:text-purple-400 font-semibold mb-2">
                 <span>Supervisory Staff</span>
-                <Briefcase className="w-4 h-4 text-purple-400" />
+                <Briefcase className="w-4 h-4 text-purple-600 dark:text-purple-400" />
               </div>
-              <div className="text-2xl font-bold text-white">
+              <div className="text-2xl font-bold text-slate-900 dark:text-white">
                 {assignments.filter((a) => a.workDate === todayStr && (a.userRole === "Supervisor" || a.userRole === "Consultant") && a.status === "scheduled").length}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                 Supervisors & Consultants scheduled today
               </p>
             </div>
 
             {/* Card 4: Pending Leave Requests */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-700/60 shadow-lg">
-              <div className="flex items-center justify-between text-xs text-amber-400 font-semibold mb-2">
+            <div className="p-5 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm dark:shadow-lg">
+              <div className="flex items-center justify-between text-xs text-amber-600 dark:text-amber-400 font-semibold mb-2">
                 <span>Pending Approvals</span>
-                <Clock className="w-4 h-4 text-amber-400" />
+                <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               </div>
-              <div className="text-2xl font-bold text-amber-300">
+              <div className="text-2xl font-bold text-amber-600 dark:text-amber-300">
                 {leaveRequests.filter((r) => r.status.startsWith("pending")).length}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                 Awaiting Supervisor / Consultant approval
               </p>
             </div>
 
             {/* Card 5: Scheduled Hours in Month */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-700/60 shadow-lg">
-              <div className="flex items-center justify-between text-xs text-emerald-400 font-semibold mb-2">
+            <div className="p-5 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm dark:shadow-lg">
+              <div className="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-2">
                 <span>Hours This Month</span>
-                <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </div>
-              <div className="text-2xl font-bold text-white">
+              <div className="text-2xl font-bold text-slate-900 dark:text-white">
                 {workingHours.reduce((s, h) => s + (h.scheduledHours || 0), 0)}h
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                 Total plant operational scheduled hours
               </p>
             </div>
           </div>
 
           {/* Navigation Tabs Bar */}
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-4">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap gap-4">
             <div className="flex items-center gap-2 overflow-x-auto">
               {[
                 { id: "overview", label: "Overview & Active Staff", icon: UserCheck },
@@ -906,14 +919,14 @@ export default function RosterManagementPage() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm"
-                        : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent"
+                        ? "bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/40 shadow-sm"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 border border-transparent"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                     <span>{tab.label}</span>
                     {tab.badge !== undefined && tab.badge > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-900 text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white dark:text-slate-900 text-[10px] font-bold">
                         {tab.badge}
                       </span>
                     )}
@@ -927,7 +940,7 @@ export default function RosterManagementPage() {
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer"
               >
                 {[
                   "January",
@@ -952,7 +965,7 @@ export default function RosterManagementPage() {
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer"
               >
                 {[2025, 2026, 2027].map((y) => (
                   <option key={y} value={y}>
@@ -967,19 +980,19 @@ export default function RosterManagementPage() {
           {activeTab === "overview" && (
             <div className="space-y-6">
               {/* Active Shift Live Feed Card */}
-              <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-md">
-                <div className="flex items-center justify-between mb-4">
+              <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-md">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div>
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
-                      <UserCheck className="w-5 h-5 text-emerald-400" />
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <UserCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                       <span>Currently On-Duty Personnel (Live Verification)</span>
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Personnel assigned to the current plant shift with check-in verification status
                     </p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                     Plant Active
                   </span>
                 </div>
@@ -989,17 +1002,17 @@ export default function RosterManagementPage() {
                     {activeStaff.scheduledStaff.map((staff) => (
                       <div
                         key={staff.id}
-                        className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between"
+                        className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-2"
                       >
                         <div>
-                          <div className="font-semibold text-sm text-white">{staff.userName}</div>
-                          <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
-                            <span className="font-mono text-cyan-400">{staff.employeeId}</span>
+                          <div className="font-semibold text-sm text-slate-900 dark:text-white">{staff.userName}</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5">
+                            <span className="font-mono text-cyan-700 dark:text-cyan-400">{staff.employeeId}</span>
                             <span>•</span>
                             <span>{staff.userRole}</span>
                           </div>
                           {staff.assignmentType === "replacement" && (
-                            <span className="inline-block mt-1 text-[10px] text-purple-300 bg-purple-500/20 px-1.5 py-0.5 rounded border border-purple-500/30">
+                            <span className="inline-block mt-1 text-[10px] text-purple-700 bg-purple-50 border-purple-200 dark:text-purple-300 dark:bg-purple-500/20 px-1.5 py-0.5 rounded border dark:border-purple-500/30">
                               Replacement for {staff.replacesUserName || "Staff"}
                             </span>
                           )}
@@ -1008,11 +1021,11 @@ export default function RosterManagementPage() {
                           {renderShiftBadge(staff.shiftCode, staff.shiftName)}
                           <div className="mt-1.5">
                             {staff.verifiedOnDuty ? (
-                              <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1 justify-end">
+                              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 justify-end">
                                 <Check className="w-3 h-3" /> Checked In
                               </span>
                             ) : (
-                              <span className="text-[10px] text-slate-400 flex items-center gap-1 justify-end">
+                              <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 justify-end">
                                 <Clock className="w-3 h-3" /> Scheduled
                               </span>
                             )}
@@ -1022,21 +1035,21 @@ export default function RosterManagementPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="py-8 text-center text-slate-400 text-xs bg-slate-950/40 rounded-xl border border-slate-800">
+                  <div className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs bg-slate-50 dark:bg-slate-950/40 rounded-xl border border-slate-200 dark:border-slate-800">
                     No staff scheduled for the active shift ({activeStaff?.currentShift?.name || "Current"}).
                   </div>
                 )}
               </div>
 
               {/* Today's Full Plant Timeline */}
-              <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-md">
+              <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-md">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-cyan-400" />
-                      <span>Today's Shift Allocation ({todayStr})</span>
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <Clock className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
+                      <span>Today&apos;s Shift Allocation ({todayStr})</span>
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Scheduled personnel across Morning, Evening, Night, and General shifts
                     </p>
                   </div>
@@ -1053,23 +1066,23 @@ export default function RosterManagementPage() {
                     return (
                       <div
                         key={shift.id}
-                        className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 space-y-3"
+                        className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 space-y-3"
                       >
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="font-bold text-sm text-white">{shift.name}</div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="font-bold text-sm text-slate-900 dark:text-white">{shift.name}</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
                               {shift.startTime} - {shift.endTime}
                             </div>
                           </div>
                           {renderShiftBadge(shift.code, shift.code)}
                         </div>
 
-                        <div className="text-[11px] flex items-center justify-between text-slate-400 border-t border-slate-700/50 pt-2">
+                        <div className="text-[11px] flex items-center justify-between text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700/50 pt-2">
                           <span>Required Staffing:</span>
                           <span
                             className={
-                              isMinMet ? "text-emerald-400 font-semibold" : "text-rose-400 font-semibold"
+                              isMinMet ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-rose-600 dark:text-rose-400 font-semibold"
                             }
                           >
                             {shiftAssignees.length} / {shift.minOperators + shift.minSupervisors} Min
@@ -1081,16 +1094,16 @@ export default function RosterManagementPage() {
                             shiftAssignees.map((a) => (
                               <div
                                 key={a.id}
-                                className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 text-xs flex items-center justify-between"
+                                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 text-xs flex items-center justify-between"
                               >
                                 <div>
-                                  <span className="font-medium text-slate-200">{a.userName}</span>
-                                  <span className="text-[10px] text-slate-400 ml-1.5">({a.userRole})</span>
+                                  <span className="font-medium text-slate-800 dark:text-slate-200">{a.userName}</span>
+                                  <span className="text-[10px] text-slate-500 dark:text-slate-400 ml-1.5">({a.userRole})</span>
                                 </div>
                                 {canScheduleOperators && (
                                   <button
                                     onClick={() => handleDeleteAssignment(a.id)}
-                                    className="text-slate-500 hover:text-rose-400 cursor-pointer"
+                                    className="text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                                     title="Remove from shift"
                                   >
                                     <Trash2 className="w-3 h-3" />
@@ -1099,7 +1112,7 @@ export default function RosterManagementPage() {
                               </div>
                             ))
                           ) : (
-                            <div className="text-center py-2 text-[11px] text-slate-500">
+                            <div className="text-center py-2 text-[11px] text-slate-500 dark:text-slate-400">
                               No staff scheduled
                             </div>
                           )}
@@ -1116,22 +1129,22 @@ export default function RosterManagementPage() {
           {(activeTab === "operators" || activeTab === "supervisors" || activeTab === "consultants") && (
             <div className="space-y-4">
               {/* Filter & Search Toolbar */}
-              <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between flex-wrap gap-4">
-                <div className="flex items-center gap-3 flex-1 min-w-[280px]">
+              <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between flex-wrap gap-4">
+                <div className="flex items-center gap-3 flex-1 min-w-[260px]">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-2.5" />
                     <input
                       type="text"
                       placeholder="Search staff by name, Employee ID, or email..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                      className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs text-slate-400 flex items-center gap-1">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                     <Filter className="w-3.5 h-3.5" /> Filter:
                   </span>
                   {[
@@ -1147,7 +1160,7 @@ export default function RosterManagementPage() {
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
                         statusFilter === f.id
                           ? "bg-blue-600 text-white shadow-sm"
-                          : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                       }`}
                     >
                       {f.label}
@@ -1173,43 +1186,43 @@ export default function RosterManagementPage() {
                   return (
                     <div
                       key={member.uid}
-                      className="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between"
+                      className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm transition flex flex-col justify-between"
                     >
                       <div>
-                        <div className="flex items-start justify-between">
+                        <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h3 className="font-bold text-sm text-white">{member.name}</h3>
-                            <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
-                              <span className="font-mono text-cyan-400">{member.employeeId}</span>
+                            <h3 className="font-bold text-sm text-slate-900 dark:text-white">{member.name}</h3>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2 mt-0.5">
+                              <span className="font-mono text-cyan-700 dark:text-cyan-400">{member.employeeId}</span>
                               <span>•</span>
-                              <span>{member.email}</span>
+                              <span className="truncate">{member.email}</span>
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 border border-slate-700 text-slate-300">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
                             {member.role}
                           </span>
                         </div>
 
                         {/* Status Today */}
-                        <div className="mt-4 p-3 rounded-xl bg-slate-800/50 border border-slate-800 flex items-center justify-between text-xs">
-                          <span className="text-slate-400">Today's Shift:</span>
+                        <div className="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                          <span className="text-slate-500 dark:text-slate-400">Today&apos;s Shift:</span>
                           {isOnLeave ? (
-                            <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-medium">
+                            <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 border dark:border-rose-500/30 font-medium">
                               On Leave
                             </span>
                           ) : todayAssignment ? (
                             renderShiftBadge(todayAssignment.shiftCode, todayAssignment.shiftName)
                           ) : (
-                            <span className="text-slate-500 font-medium">Off Today</span>
+                            <span className="text-slate-500 dark:text-slate-400 font-medium">Off Today</span>
                           )}
                         </div>
                       </div>
 
                       {/* Card Actions */}
-                      <div className="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
+                      <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                         <button
                           onClick={() => setSelectedStaffForCalendar(member)}
-                          className="text-xs text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 cursor-pointer"
+                          className="text-xs text-cyan-700 dark:text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300 font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>View Monthly Roster</span>
@@ -1222,9 +1235,9 @@ export default function RosterManagementPage() {
                               setAssignShiftId(shifts[0]?.id || "MORN");
                               setShowAssignModal(true);
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1 cursor-pointer"
                           >
-                            <Plus className="w-3 h-3 text-cyan-400" />
+                            <Plus className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                             <span>Schedule</span>
                           </button>
                         )}
@@ -1234,7 +1247,7 @@ export default function RosterManagementPage() {
                 })}
 
                 {staffSectionList.length === 0 && (
-                  <div className="col-span-full py-12 text-center text-slate-500 text-xs bg-slate-900/40 rounded-2xl border border-slate-800">
+                  <div className="col-span-full py-12 text-center text-slate-500 dark:text-slate-400 text-xs bg-white dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800">
                     No staff members match the selected search or filter criteria.
                   </div>
                 )}
@@ -1245,19 +1258,19 @@ export default function RosterManagementPage() {
           {/* TAB CONTENT 5: LEAVE REQUESTS & APPROVAL WORKFLOW */}
           {activeTab === "leave-requests" && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-white flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-amber-400" />
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                     <span>Leave Approval Workflow</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Stage machine: Operator Submission → Supervisor Review & Replacement Nomination → Consultant Final Approval
                   </p>
                 </div>
                 <button
                   onClick={() => setShowSubmitLeaveModal(true)}
-                  className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Submit Leave Request</span>
@@ -1265,9 +1278,9 @@ export default function RosterManagementPage() {
               </div>
 
               {/* Requests Table */}
-              <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-lg">
+              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto shadow-sm dark:shadow-lg">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-800/80 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="py-3 px-4">Requester</th>
                       <th className="py-3 px-4">Leave Dates</th>
@@ -1277,53 +1290,53 @@ export default function RosterManagementPage() {
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {leaveRequests.map((req) => {
                       const isPendingSup = req.status === "pending_supervisor_review";
                       const isPendingCon = req.status === "pending_consultant_approval";
                       const isApproved = req.status === "approved";
 
                       return (
-                        <tr key={req.id} className="hover:bg-slate-800/40 transition">
+                        <tr key={req.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                           <td className="py-3.5 px-4">
-                            <div className="font-semibold text-white">{req.requesterName}</div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="font-semibold text-slate-900 dark:text-white">{req.requesterName}</div>
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400">
                               {req.employeeId} • {req.requesterRole}
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-cyan-300">
+                          <td className="py-3.5 px-4 font-mono text-cyan-700 dark:text-cyan-300">
                             {req.leaveStartDate} → {req.leaveEndDate}
                           </td>
-                          <td className="py-3.5 px-4 max-w-xs text-slate-300 truncate">
+                          <td className="py-3.5 px-4 max-w-xs text-slate-700 dark:text-slate-300 truncate">
                             {req.reason}
                           </td>
                           <td className="py-3.5 px-4">
                             {req.replacementUserName ? (
-                              <span className="text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/30 text-[11px]">
+                              <span className="text-purple-700 bg-purple-50 border-purple-200 dark:text-purple-300 dark:bg-purple-500/10 px-2 py-0.5 rounded border dark:border-purple-500/30 text-[11px]">
                                 {req.replacementUserName}
                               </span>
                             ) : (
-                              <span className="text-slate-500 italic">None proposed</span>
+                              <span className="text-slate-500 dark:text-slate-400 italic">None proposed</span>
                             )}
                           </td>
                           <td className="py-3.5 px-4">
                             {isPendingSup && (
-                              <span className="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-medium">
+                              <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 border dark:border-amber-500/30 text-[11px] font-medium">
                                 Awaiting Supervisor
                               </span>
                             )}
                             {isPendingCon && (
-                              <span className="px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[11px] font-medium">
+                              <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 border dark:border-blue-500/30 text-[11px] font-medium">
                                 Awaiting Consultant
                               </span>
                             )}
                             {isApproved && (
-                              <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium">
+                              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 border dark:border-emerald-500/30 text-[11px] font-medium">
                                 Approved & Roster Updated
                               </span>
                             )}
                             {req.status.startsWith("rejected") && (
-                              <span className="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-medium">
+                              <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 border dark:border-rose-500/30 text-[11px] font-medium">
                                 Rejected
                               </span>
                             )}
@@ -1356,7 +1369,7 @@ export default function RosterManagementPage() {
 
                     {leaveRequests.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-slate-500">
+                        <td colSpan={6} className="py-8 text-center text-slate-500 dark:text-slate-400">
                           No leave requests recorded.
                         </td>
                       </tr>
@@ -1370,21 +1383,21 @@ export default function RosterManagementPage() {
           {/* TAB CONTENT 6: WORKING HOURS & REPORTS */}
           {activeTab === "working-hours" && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-white flex items-center gap-2">
-                    <FileSpreadsheet className="w-5 h-5 text-emerald-400" />
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                     <span>Working Hours & Shift Telemetry</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Monthly scheduled hours, verified attendances, approved leaves, and replacement shift counts
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-lg">
+              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto shadow-sm dark:shadow-lg">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-800/80 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="py-3 px-4">Employee</th>
                       <th className="py-3 px-4">Role</th>
@@ -1395,21 +1408,28 @@ export default function RosterManagementPage() {
                       <th className="py-3 px-4">Extra Shifts</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {workingHours.map((wh) => (
-                      <tr key={wh.uid} className="hover:bg-slate-800/40 transition">
-                        <td className="py-3 px-4 font-semibold text-white">
+                      <tr key={wh.uid} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                        <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
                           <div>{wh.name}</div>
-                          <div className="text-[10px] text-slate-500 font-mono">{wh.employeeId}</div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{wh.employeeId}</div>
                         </td>
-                        <td className="py-3 px-4 text-slate-300">{wh.role}</td>
-                        <td className="py-3 px-4 font-mono text-cyan-300">{wh.workingDays} days</td>
-                        <td className="py-3 px-4 font-bold text-emerald-400">{wh.scheduledHours} hrs</td>
-                        <td className="py-3 px-4 text-rose-400">{wh.approvedLeaveDays} days</td>
-                        <td className="py-3 px-4 text-purple-300">{wh.replacementShiftsCount}</td>
-                        <td className="py-3 px-4 text-slate-400">{wh.additionalShiftsCount}</td>
+                        <td className="py-3 px-4 text-slate-700 dark:text-slate-300">{wh.role}</td>
+                        <td className="py-3 px-4 font-mono text-cyan-700 dark:text-cyan-300">{wh.workingDays} days</td>
+                        <td className="py-3 px-4 font-bold text-emerald-600 dark:text-emerald-400">{wh.scheduledHours} hrs</td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400">{wh.approvedLeaveDays} days</td>
+                        <td className="py-3 px-4 text-purple-700 dark:text-purple-300">{wh.replacementShiftsCount}</td>
+                        <td className="py-3 px-4 text-slate-600 dark:text-slate-400">{wh.additionalShiftsCount}</td>
                       </tr>
                     ))}
+                    {workingHours.length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="py-8 text-center text-slate-500 dark:text-slate-400">
+                          No working hours telemetry recorded for this period.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -1420,11 +1440,11 @@ export default function RosterManagementPage() {
           {activeTab === "shifts" && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Sun className="w-5 h-5 text-amber-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Sun className="w-5 h-5 text-amber-500 dark:text-amber-400" />
                   <span>Standard Shift Configurations</span>
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Plant operational shift boundaries, breaks, and mandatory minimum staffing levels
                 </p>
               </div>
@@ -1433,24 +1453,24 @@ export default function RosterManagementPage() {
                 {shifts.map((shift) => (
                   <div
                     key={shift.id}
-                    className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3"
+                    className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-sm text-white">{shift.name}</h3>
+                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">{shift.name}</h3>
                       {renderShiftBadge(shift.code, shift.code)}
                     </div>
-                    <div className="text-xs text-slate-300 font-mono space-y-1">
+                    <div className="text-xs text-slate-600 dark:text-slate-300 font-mono space-y-1">
                       <div>Timing: {shift.startTime} - {shift.endTime}</div>
                       <div>Break: {shift.breakMinutes} mins</div>
                       <div>Overnight: {shift.isOvernight ? "Yes" : "No"}</div>
                     </div>
-                    <div className="pt-3 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
                       <span>Min Operators:</span>
-                      <span className="font-bold text-cyan-400">{shift.minOperators}</span>
+                      <span className="font-bold text-cyan-700 dark:text-cyan-400">{shift.minOperators}</span>
                     </div>
-                    <div className="text-[11px] text-slate-400 flex items-center justify-between">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
                       <span>Min Supervisors:</span>
-                      <span className="font-bold text-purple-400">{shift.minSupervisors}</span>
+                      <span className="font-bold text-purple-700 dark:text-purple-400">{shift.minSupervisors}</span>
                     </div>
                   </div>
                 ))}
@@ -1462,18 +1482,18 @@ export default function RosterManagementPage() {
           {activeTab === "audit" && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <History className="w-5 h-5 text-cyan-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <History className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
                   <span>Immutable Roster Audit Log</span>
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Complete traceability of every scheduling action, leave review, approval, and modification
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-lg">
+              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto shadow-sm dark:shadow-lg">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-800/80 text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                  <thead className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="py-3 px-4">Timestamp</th>
                       <th className="py-3 px-4">Action</th>
@@ -1482,25 +1502,25 @@ export default function RosterManagementPage() {
                       <th className="py-3 px-4">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800 font-mono text-[11px]">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-[11px]">
                     {auditLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-800/40 transition">
-                        <td className="py-3 px-4 text-slate-400">
+                      <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                        <td className="py-3 px-4 text-slate-500 dark:text-slate-400">
                           {new Date(log.timestamp).toLocaleString()}
                         </td>
-                        <td className="py-3 px-4 font-bold text-cyan-300">{log.action}</td>
-                        <td className="py-3 px-4 text-slate-200">
+                        <td className="py-3 px-4 font-bold text-cyan-700 dark:text-cyan-300">{log.action}</td>
+                        <td className="py-3 px-4 text-slate-800 dark:text-slate-200">
                           {log.actorName} ({log.actorRole})
                         </td>
-                        <td className="py-3 px-4 text-slate-400">{log.targetCollection}</td>
-                        <td className="py-3 px-4 text-slate-300 max-w-sm truncate">
+                        <td className="py-3 px-4 text-slate-500 dark:text-slate-400">{log.targetCollection}</td>
+                        <td className="py-3 px-4 text-slate-600 dark:text-slate-300 max-w-sm truncate">
                           {JSON.stringify(log.details)}
                         </td>
                       </tr>
                     ))}
                     {auditLogs.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-slate-500">
+                        <td colSpan={5} className="py-8 text-center text-slate-500 dark:text-slate-400">
                           No audit logs recorded yet.
                         </td>
                       </tr>
@@ -1511,29 +1531,30 @@ export default function RosterManagementPage() {
             </div>
           )}
         </div>
-      </div>
+      </main>
 
       {/* ─────────────────────────────────────────────────────────────────────────── */}
       {/* MODAL 1: INDIVIDUAL STAFF CALENDAR DRILL-DOWN */}
       {/* ─────────────────────────────────────────────────────────────────────────── */}
       {selectedStaffForCalendar && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>{selectedStaffForCalendar.name}</span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                  <span className="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 border dark:border-blue-500/30">
                     {selectedStaffForCalendar.role}
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Staff ID: {selectedStaffForCalendar.employeeId} • Monthly Roster for {selectedMonth}/{selectedYear}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedStaffForCalendar(null)}
-                className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close calendar modal"
+                className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1542,27 +1563,27 @@ export default function RosterManagementPage() {
             {/* Monthly Telemetry Cards */}
             {selectedStaffMonthlySummary && (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60">
-                  <div className="text-slate-400 text-[11px]">Working Days</div>
-                  <div className="text-lg font-bold text-white mt-1">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                  <div className="text-slate-500 dark:text-slate-400 text-[11px]">Working Days</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white mt-1">
                     {selectedStaffMonthlySummary.workingDays} days
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60">
-                  <div className="text-slate-400 text-[11px]">Scheduled Hours</div>
-                  <div className="text-lg font-bold text-emerald-400 mt-1">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                  <div className="text-slate-500 dark:text-slate-400 text-[11px]">Scheduled Hours</div>
+                  <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                     {selectedStaffMonthlySummary.scheduledHours} hrs
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60">
-                  <div className="text-slate-400 text-[11px]">Approved Leaves</div>
-                  <div className="text-lg font-bold text-rose-400 mt-1">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                  <div className="text-slate-500 dark:text-slate-400 text-[11px]">Approved Leaves</div>
+                  <div className="text-lg font-bold text-rose-600 dark:text-rose-400 mt-1">
                     {selectedStaffMonthlySummary.approvedLeaveDays} days
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60">
-                  <div className="text-slate-400 text-[11px]">Replacement Shifts</div>
-                  <div className="text-lg font-bold text-purple-300 mt-1">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                  <div className="text-slate-500 dark:text-slate-400 text-[11px]">Replacement Shifts</div>
+                  <div className="text-lg font-bold text-purple-700 dark:text-purple-300 mt-1">
                     {selectedStaffMonthlySummary.replacementShiftsCount} shifts
                   </div>
                 </div>
@@ -1570,67 +1591,69 @@ export default function RosterManagementPage() {
             )}
 
             {/* Calendar Grid */}
-            <div className="space-y-2">
-              <div className="grid grid-cols-7 gap-2 text-center text-slate-400 text-xs font-semibold uppercase">
-                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-                  <div key={d} className="py-1">
-                    {d}
-                  </div>
-                ))}
-              </div>
+            <div className="space-y-2 overflow-x-auto">
+              <div className="min-w-[600px] space-y-2">
+                <div className="grid grid-cols-7 gap-2 text-center text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase">
+                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+                    <div key={d} className="py-1">
+                      {d}
+                    </div>
+                  ))}
+                </div>
 
-              <div className="grid grid-cols-7 gap-2">
-                {staffCalendarDays.map((item, idx) => {
-                  if (!item.dayNumber) {
+                <div className="grid grid-cols-7 gap-2">
+                  {staffCalendarDays.map((item, idx) => {
+                    if (!item.dayNumber) {
+                      return (
+                        <div
+                          key={`pad-${idx}`}
+                          className="h-24 rounded-xl bg-slate-100/60 dark:bg-slate-950/20 border border-slate-200/70 dark:border-slate-900/40"
+                        />
+                      );
+                    }
+
+                    const isToday = item.dateStr === todayStr;
+
                     return (
                       <div
-                        key={`pad-${idx}`}
-                        className="h-20 rounded-xl bg-slate-950/20 border border-slate-900/40"
-                      />
-                    );
-                  }
-
-                  const isToday = item.dateStr === todayStr;
-
-                  return (
-                    <div
-                      key={item.dateStr}
-                      className={`h-22 rounded-xl p-2 border flex flex-col justify-between text-xs transition ${
-                        isToday
-                          ? "bg-cyan-950/30 border-cyan-500/50"
-                          : "bg-slate-850 bg-slate-800/40 border-slate-800"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className={isToday ? "text-cyan-400 font-bold" : "text-slate-400"}>
-                          {item.dayNumber}
-                        </span>
-                        {isToday && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                        )}
-                      </div>
-
-                      <div className="mt-1">
-                        {item.leave ? (
-                          <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-semibold block truncate">
-                            Leave
+                        key={item.dateStr}
+                        className={`h-24 rounded-xl p-2 border flex flex-col justify-between text-xs transition ${
+                          isToday
+                            ? "bg-cyan-50 dark:bg-cyan-950/30 border-cyan-400 dark:border-cyan-500/50"
+                            : "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between font-mono text-[11px]">
+                          <span className={isToday ? "text-cyan-700 dark:text-cyan-400 font-bold" : "text-slate-600 dark:text-slate-400"}>
+                            {item.dayNumber}
                           </span>
-                        ) : item.assignment ? (
-                          <div className="space-y-1">
-                            {renderShiftBadge(item.assignment.shiftCode, item.assignment.shiftName)}
-                            {item.assignment.assignmentType === "replacement" && (
-                              <span className="text-[9px] text-purple-300 block truncate">
-                                Rep: {item.assignment.replacesUserName || "Staff"}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-slate-600 text-[10px]">Off</span>
-                        )}
+                          {isToday && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400" />
+                          )}
+                        </div>
+
+                        <div className="mt-1">
+                          {item.leave ? (
+                            <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 border dark:border-rose-500/30 text-[10px] font-semibold block truncate">
+                              Leave
+                            </span>
+                          ) : item.assignment ? (
+                            <div className="space-y-1">
+                              {renderShiftBadge(item.assignment.shiftCode, item.assignment.shiftName)}
+                              {item.assignment.assignmentType === "replacement" && (
+                                <span className="text-[9px] text-purple-700 dark:text-purple-300 block truncate">
+                                  Rep: {item.assignment.replacesUserName || "Staff"}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-500 text-[10px]">Off</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -1641,16 +1664,17 @@ export default function RosterManagementPage() {
       {/* MODAL 2: ASSIGN SHIFT */}
       {/* ─────────────────────────────────────────────────────────────────────────── */}
       {showAssignModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Plus className="w-4 h-4 text-cyan-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Plus className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                 <span>Assign Shift to Staff</span>
               </h2>
               <button
                 onClick={() => setShowAssignModal(false)}
-                className="p-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close assign shift modal"
+                className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1658,11 +1682,11 @@ export default function RosterManagementPage() {
 
             <form onSubmit={handleCreateAssignment} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Select Staff Member</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Select Staff Member</label>
                 <select
                   value={assignUserId}
                   onChange={(e) => setAssignUserId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
                 >
                   {staffList.map((s) => (
                     <option key={s.uid} value={s.uid}>
@@ -1673,11 +1697,11 @@ export default function RosterManagementPage() {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Shift Type</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Shift Type</label>
                 <select
                   value={assignShiftId}
                   onChange={(e) => setAssignShiftId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
                 >
                   {shifts.map((sh) => (
                     <option key={sh.id} value={sh.id}>
@@ -1688,21 +1712,21 @@ export default function RosterManagementPage() {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Work Date (Asia/Colombo)</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Work Date (Asia/Colombo)</label>
                 <input
                   type="date"
                   value={assignDate}
                   onChange={(e) => setAssignDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Assignment Type</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Assignment Type</label>
                 <select
                   value={assignType}
                   onChange={(e) => setAssignType(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
                 >
                   <option value="regular">Regular Scheduled Shift</option>
                   <option value="replacement">Replacement Shift</option>
@@ -1711,13 +1735,13 @@ export default function RosterManagementPage() {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Notes / Directives</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Notes / Directives</label>
                 <input
                   type="text"
                   placeholder="Optional operational remarks..."
                   value={assignNotes}
                   onChange={(e) => setAssignNotes(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
@@ -1725,7 +1749,7 @@ export default function RosterManagementPage() {
                 <button
                   type="button"
                   onClick={() => setShowAssignModal(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1746,16 +1770,17 @@ export default function RosterManagementPage() {
       {/* MODAL 3: SUBMIT LEAVE REQUEST */}
       {/* ─────────────────────────────────────────────────────────────────────────── */}
       {showSubmitLeaveModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <CalendarClock className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                 <span>Submit Leave Application</span>
               </h2>
               <button
                 onClick={() => setShowSubmitLeaveModal(false)}
-                className="p-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close submit leave modal"
+                className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1764,44 +1789,44 @@ export default function RosterManagementPage() {
             <form onSubmit={handleSubmitLeave} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1 font-medium">Leave Start Date</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Leave Start Date</label>
                   <input
                     type="date"
                     value={leaveStart}
                     onChange={(e) => setLeaveStart(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1 font-medium">Leave End Date</label>
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Leave End Date</label>
                   <input
                     type="date"
                     value={leaveEnd}
                     onChange={(e) => setLeaveEnd(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Reason for Leave</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Reason for Leave</label>
                 <textarea
                   rows={3}
                   placeholder="Detail reason for absence..."
                   value={leaveReason}
                   onChange={(e) => setLeaveReason(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500 resize-none"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500 resize-none"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">
                   Preferred Replacement Staff (Optional)
                 </label>
                 <select
                   value={leavePreferredRep}
                   onChange={(e) => setLeavePreferredRep(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 cursor-pointer"
                 >
                   <option value="">-- No preference (Supervisor will designate) --</option>
                   {staffList
@@ -1818,7 +1843,7 @@ export default function RosterManagementPage() {
                 <button
                   type="button"
                   onClick={() => setShowSubmitLeaveModal(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1839,46 +1864,47 @@ export default function RosterManagementPage() {
       {/* MODAL 4: SUPERVISOR REVIEW & REPLACEMENT DESIGNATION */}
       {/* ─────────────────────────────────────────────────────────────────────────── */}
       {reviewingRequest && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-amber-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                 <span>Supervisor Review & Replacement Nomination</span>
               </h2>
               <button
                 onClick={() => setReviewingRequest(null)}
-                className="p-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close supervisor review modal"
+                className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 text-xs space-y-1">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-xs space-y-1">
               <div>
-                <span className="text-slate-400">Requester:</span>{" "}
-                <span className="font-semibold text-white">{reviewingRequest.requesterName}</span> (
+                <span className="text-slate-500 dark:text-slate-400">Requester:</span>{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">{reviewingRequest.requesterName}</span> (
                 {reviewingRequest.requesterRole})
               </div>
               <div>
-                <span className="text-slate-400">Requested Dates:</span>{" "}
-                <span className="font-mono text-cyan-300">
+                <span className="text-slate-500 dark:text-slate-400">Requested Dates:</span>{" "}
+                <span className="font-mono text-cyan-700 dark:text-cyan-300">
                   {reviewingRequest.leaveStartDate} → {reviewingRequest.leaveEndDate}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400">Reason:</span>{" "}
-                <span className="text-slate-200">{reviewingRequest.reason}</span>
+                <span className="text-slate-500 dark:text-slate-400">Reason:</span>{" "}
+                <span className="text-slate-700 dark:text-slate-200">{reviewingRequest.reason}</span>
               </div>
             </div>
 
             <form onSubmit={handleSupervisorReview} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Supervisor Decision</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Supervisor Decision</label>
                 <select
                   value={supDecision}
                   onChange={(e) => setSupDecision(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 cursor-pointer"
                 >
                   <option value="FORWARD_TO_CONSULTANT">
                     Nominate Replacement & Forward to Consultant
@@ -1889,13 +1915,13 @@ export default function RosterManagementPage() {
 
               {supDecision === "FORWARD_TO_CONSULTANT" && (
                 <div>
-                  <label className="block text-slate-400 mb-1 font-medium">
+                  <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">
                     Designate Eligible Replacement Staff
                   </label>
                   <select
                     value={supReplacementUserId}
                     onChange={(e) => setSupReplacementUserId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 cursor-pointer"
                   >
                     <option value="">-- Select replacement candidate --</option>
                     {staffList
@@ -1914,13 +1940,13 @@ export default function RosterManagementPage() {
               )}
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Supervisor Comments</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Supervisor Comments</label>
                 <textarea
                   rows={2}
                   placeholder="Review comments or rationale..."
                   value={supComment}
                   onChange={(e) => setSupComment(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500 resize-none"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500 resize-none"
                 />
               </div>
 
@@ -1928,7 +1954,7 @@ export default function RosterManagementPage() {
                 <button
                   type="button"
                   onClick={() => setReviewingRequest(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1949,52 +1975,53 @@ export default function RosterManagementPage() {
       {/* MODAL 5: CONSULTANT FINAL APPROVAL */}
       {/* ─────────────────────────────────────────────────────────────────────────── */}
       {approvingRequest && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <FileCheck className="w-4 h-4 text-blue-400" />
+        <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <FileCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span>Consultant Final Authorization</span>
               </h2>
               <button
                 onClick={() => setApprovingRequest(null)}
-                className="p-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close consultant authorization modal"
+                className="p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 text-xs space-y-1">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-xs space-y-1">
               <div>
-                <span className="text-slate-400">Requester:</span>{" "}
-                <span className="font-semibold text-white">{approvingRequest.requesterName}</span> (
+                <span className="text-slate-500 dark:text-slate-400">Requester:</span>{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">{approvingRequest.requesterName}</span> (
                 {approvingRequest.requesterRole})
               </div>
               <div>
-                <span className="text-slate-400">Leave Period:</span>{" "}
-                <span className="font-mono text-cyan-300">
+                <span className="text-slate-500 dark:text-slate-400">Leave Period:</span>{" "}
+                <span className="font-mono text-cyan-700 dark:text-cyan-300">
                   {approvingRequest.leaveStartDate} → {approvingRequest.leaveEndDate}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400">Designated Replacement:</span>{" "}
-                <span className="font-semibold text-purple-300">
+                <span className="text-slate-500 dark:text-slate-400">Designated Replacement:</span>{" "}
+                <span className="font-semibold text-purple-700 dark:text-purple-300">
                   {approvingRequest.replacementUserName || "None"}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400">Supervisor Remarks:</span>{" "}
-                <span className="text-slate-200">{approvingRequest.supervisorComment || "N/A"}</span>
+                <span className="text-slate-500 dark:text-slate-400">Supervisor Remarks:</span>{" "}
+                <span className="text-slate-700 dark:text-slate-200">{approvingRequest.supervisorComment || "N/A"}</span>
               </div>
             </div>
 
             <form onSubmit={handleConsultantApproval} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Final Decision</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Final Decision</label>
                 <select
                   value={conDecision}
                   onChange={(e) => setConDecision(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 cursor-pointer"
                 >
                   <option value="APPROVE">Approve & Execute Roster Replacement</option>
                   <option value="REJECT">Reject Leave Request</option>
@@ -2002,13 +2029,13 @@ export default function RosterManagementPage() {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1 font-medium">Consultant Directive / Note</label>
+                <label className="block text-slate-700 dark:text-slate-300 mb-1 font-medium">Consultant Directive / Note</label>
                 <textarea
                   rows={2}
                   placeholder="Official approval remarks..."
                   value={conComment}
                   onChange={(e) => setConComment(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-blue-500 resize-none"
+                  className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 resize-none"
                 />
               </div>
 
@@ -2016,7 +2043,7 @@ export default function RosterManagementPage() {
                 <button
                   type="button"
                   onClick={() => setApprovingRequest(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium cursor-pointer"
                 >
                   Cancel
                 </button>

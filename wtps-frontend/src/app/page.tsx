@@ -10,6 +10,7 @@ export default function RootPage() {
   const { user, loading } = useAuth();
 
   useEffect(() => {
+    if (loading) return;
     let currentUser = user;
     if (!currentUser && typeof window !== "undefined") {
       const stored = localStorage.getItem("user");
@@ -23,7 +24,9 @@ export default function RootPage() {
     }
 
     if (currentUser) {
-      if (currentUser.role === "None" || currentUser.status === "Pending") {
+      if (currentUser.isVerified === false) {
+        router.replace(`/verify-email?email=${encodeURIComponent(currentUser.email)}`);
+      } else if (currentUser.role === "None" || currentUser.status === "Pending") {
         router.replace("/discover");
       } else if (currentUser.role === "Admin") {
         router.replace("/admin");
@@ -32,6 +35,14 @@ export default function RootPage() {
       }
     }
   }, [user, loading, router]);
+
+  if (loading || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0b0f19] text-cyan-600 dark:text-cyan-400">
+        <div className="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return <LoginPage />;
 }

@@ -99,7 +99,7 @@ export default function Sidebar({
   ];
 
   return (
-    <div className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen flex flex-col shrink-0 text-slate-800 dark:text-slate-300 transition-colors duration-200">
+    <aside className="no-print w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen flex flex-col shrink-0 text-slate-800 dark:text-slate-300 transition-colors duration-200">
       {/* Sidebar Header */}
       <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center">
         <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ export default function Sidebar({
 
       {/* Navigation Links */}
       <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-        <div className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-3">
+        <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 px-3">
           Menu
         </div>
 
@@ -147,7 +147,7 @@ export default function Sidebar({
 
         {isAdmin && (
           <>
-            <div className="mt-8 mb-2 px-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            <div className="mt-8 mb-2 px-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               Administration
             </div>
             <button
@@ -173,7 +173,7 @@ export default function Sidebar({
           </div>
           <div className="overflow-hidden">
             <div className="text-sm font-medium text-slate-900 dark:text-white truncate">{userName}</div>
-            <div className="text-[10px] text-slate-500 truncate">{userEmail}</div>
+            <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">{userEmail}</div>
           </div>
         </div>
         
@@ -202,6 +202,6 @@ export default function Sidebar({
           Sign Out
         </button>
       </div>
-    </div>
+    </aside>
   );
 }

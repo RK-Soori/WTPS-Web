@@ -123,14 +123,15 @@ export default function NotificationCenter() {
                   {unreadCount} unread
                 </span>
               ) : (
-                <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs px-2 py-0.5 rounded-full">
+                <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs px-2 py-0.5 rounded-full">
                   All caught up
                 </span>
               )}
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md"
+              className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1 rounded-md cursor-pointer"
+              aria-label="Close notifications"
             >
               <X className="w-4 h-4" />
             </button>
@@ -158,7 +159,7 @@ export default function NotificationCenter() {
             >
               <span>Unread</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.2 bg-rose-500 text-white rounded-full text-[10px] font-bold">
+                <span className="px-1.5 py-0.5 bg-rose-500 text-white rounded-full text-[10px] font-bold">
                   {unreadCount}
                 </span>
               )}
@@ -168,7 +169,7 @@ export default function NotificationCenter() {
           {/* Notifications List */}
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
             {loading ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 Loading notifications...
               </div>
@@ -211,7 +212,7 @@ export default function NotificationCenter() {
                           >
                             {notif.title}
                           </h4>
-                          <span className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                             {formatTimeAgo(notif.createdAt)}
                           </span>
                         </div>
@@ -240,7 +241,7 @@ export default function NotificationCenter() {
                               {isProcessing ? "Marking..." : "Mark as Read"}
                             </button>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                               <Check className="w-3 h-3 text-emerald-500" />
                               Read
                             </span>
@@ -259,7 +260,7 @@ export default function NotificationCenter() {
           </div>
 
           {/* Footer note: informs user that history is preserved */}
-          <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-center text-[11px] text-slate-500">
+          <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-center text-[11px] text-slate-500 dark:text-slate-400">
             Notifications are preserved in your personal history
           </div>
         </div>

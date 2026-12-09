@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -7,9 +7,29 @@ import { NotificationProvider } from "@/context/NotificationContext";
 import SuppressBrowserExtensionWarnings from "@/components/SuppressBrowserExtensionWarnings";
 
 const inter = Inter({
-  variable: "--font-sans",
+  variable: "--font-inter",
   subsets: ["latin"],
 });
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('wtps_theme');
+    var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+    var root = document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+    root.style.colorScheme = theme;
+  } catch (e) {
+    document.documentElement.classList.add('dark');
+  }
+})();
+`;
 
 export const metadata: Metadata = {
   title: "WTPS • Enterprise Wastewater Treatment Portal",
@@ -24,11 +44,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full antialiased dark`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
-        className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-gray-100 transition-colors duration-200 selection:bg-cyan-500/30 selection:text-cyan-200"
+        className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-gray-100 transition-colors duration-200 selection:bg-cyan-500/30 selection:text-cyan-950 dark:selection:text-cyan-200"
         suppressHydrationWarning
       >
         {/*
